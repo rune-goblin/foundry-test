@@ -85,13 +85,16 @@ const NEVER_LINKED = new Set(['.git', 'test', 'packs']);
 /**
  * Rebuild `dest` as a folder of links to each top-level entry of `source`, with `packs` cloned:
  * code edits in the repo stay live in the harness, and the test Foundry never locks the repo's
- * LevelDB packs (which would block a pack build and the developer's own Foundry).
+ * LevelDB packs (which would block a pack build and the developer's own Foundry). Entries that
+ * are links themselves stay out: they lead outside the repo (a template's `_foundry-data` leads
+ * to the real Data folder).
  */
 export function linkModule(source, dest, log = console.log) {
   removePath(dest);
   mkdirSync(dest, { recursive: true });
-  for (const name of readdirSync(source)) {
-    if (NEVER_LINKED.has(name)) continue;
+  for (const entry of readdirSync(source, { withFileTypes: true })) {
+    const name = entry.name;
+    if (NEVER_LINKED.has(name) || entry.isSymbolicLink()) continue;
     symlinkSync(join(source, name), join(dest, name));
   }
   const packs = join(source, 'packs');

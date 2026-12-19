@@ -34,6 +34,7 @@ beforeEach(() => {
   write(join(repo, 'packs', 'items', 'CURRENT'), 'x');
   write(join(repo, '.git', 'HEAD'), '');
   write(join(repo, 'test', 'a.test.js'), '');
+  symlinkSync(data, join(repo, '_foundry-data'));
   symlinkSync(repo, join(data, 'modules', 'my-module'));
 
   env = { FOUNDRY_DATA: data, TEST_FOUNDRY_PORT: '31005' };
@@ -61,6 +62,11 @@ describe('setupTestData', () => {
     expect(existsSync(join(mod, 'packs', 'items', 'CURRENT'))).toBe(true);
     expect(existsSync(join(mod, '.git'))).toBe(false);
     expect(existsSync(join(mod, 'test'))).toBe(false);
+  });
+
+  it('leaves out links at the top of the repo, which lead outside it', () => {
+    const { testData } = run();
+    expect(lstatSync(join(testData, 'Data', 'modules', 'my-module', '_foundry-data'), { throwIfNoEntry: false })).toBeUndefined();
   });
 
   it('gives a symlinked sibling module its own packs', () => {
