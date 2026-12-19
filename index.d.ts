@@ -46,6 +46,8 @@ export declare function joinWorld(page: Page, user: string, password?: string): 
 export declare function joinAsFirstGm(page: Page): Promise<JoinedUser>;
 export declare function joinAsFirstPlayer(page: Page): Promise<JoinedUser>;
 export declare function waitForGameReady(page: Page): Promise<void>;
+export interface FoundryStatus { active: boolean; version: string; world?: string; system?: string; systemVersion?: string; users?: number; uptime?: number }
+export declare function waitForActiveWorld(baseURL: string, options?: { timeout?: number }): Promise<FoundryStatus>;
 export declare function waitForModuleActive(page: Page, moduleId: string): Promise<void>;
 export declare function hideNotifications(page: Page): Promise<void>;
 

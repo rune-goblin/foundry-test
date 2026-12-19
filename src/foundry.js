@@ -8,6 +8,24 @@ export async function waitForModuleActive(page, id) {
   await page.waitForFunction((moduleId) => !!window.game?.modules?.get(moduleId)?.active, id, { timeout: 60_000 });
 }
 
+/**
+ * Wait until Foundry reports a world active and ready, and return its /api/status. /join answers
+ * while a launch is still loading, before the screen lists any users.
+ */
+export async function waitForActiveWorld(baseURL, { timeout = 180_000 } = {}) {
+  const until = Date.now() + timeout;
+  let status = null;
+  while (Date.now() < until) {
+    status = await (await fetch(new URL('/api/status', baseURL))).json();
+    if (status.active) return status;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error(
+    `No world became active at ${baseURL} within ${timeout / 1000}s (last /api/status: ${JSON.stringify(status)}). ` +
+      `The world may need migration: launch it once in your desktop Foundry, then re-run.`,
+  );
+}
+
 /** The /join screen's state: the active world and its users. */
 export async function readJoinScreen(page) {
   await page.goto('/join');
@@ -41,9 +59,9 @@ export async function joinWorld(page, user, password = '') {
 }
 
 async function submitJoin(page, user, password = '') {
-  await page.selectOption('select[name="userid"]', user.id);
-  if (password) await page.fill('input[name="password"]', password);
-  await Promise.all([page.waitForURL(/\/game\b/, { timeout: 30_000 }), page.click('button[name="join"]')]);
+  await page.selectOption('#join-game-form select[name="userId"]', user.id);
+  if (password) await page.fill('#join-game-form input[name="password"]', password);
+  await Promise.all([page.waitForURL(/\/game\b/, { timeout: 30_000 }), page.click('#join-game-form button[name="join"]')]);
   await waitForGameReady(page);
   return user;
 }

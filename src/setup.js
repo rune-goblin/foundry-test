@@ -49,7 +49,7 @@ function cloneArgs() {
 }
 
 // A recursive delete must never follow a link out of the isolated tree.
-function removePath(path) {
+export function removePath(path) {
   const st = lstatSync(path, { throwIfNoEntry: false });
   if (!st) return;
   if (st.isSymbolicLink()) unlinkSync(path);
@@ -180,16 +180,12 @@ function cloneWorld(foundryData, worldsDir, world, resetWorld, log) {
   log(`🌍 cloned world "${world}" (${humanSize(dest)})`);
 }
 
-export function setupTestData({
-  root = process.cwd(), env = process.env, home = homedir(), resetWorld = false, log = console.log,
-} = {}) {
-  const id = moduleId(root);
-  const testData = testDataPath(root);
-  const port = foundryPort(env);
-  const world = testWorld(env);
-  const foundryData = resolveFoundryData({ root, env, home });
+/**
+ * Build a Foundry data path at `testData` from the real one: Config with the licence and no admin
+ * password, systems and modules cloned, dev modules isolated. Worlds are left to the caller.
+ */
+export function prepareDataPath({ foundryData, testData, port, log = console.log }) {
   const configSource = join(dirname(foundryData), 'Config');
-
   log(`📁 Data source:   ${foundryData}`);
   log(`📁 Config source: ${configSource}\n`);
 
@@ -215,8 +211,21 @@ export function setupTestData({
     const secs = Number(process.hrtime.bigint() - started) / 1e9;
     log(`🧬 cloned ${name} (${humanSize(dest)}) in ${secs.toFixed(1)}s`);
   }
+  isolateDevModules(join(dataDir, 'modules'), log);
+  return { dataDir };
+}
+
+export function setupTestData({
+  root = process.cwd(), env = process.env, home = homedir(), resetWorld = false, log = console.log,
+} = {}) {
+  const id = moduleId(root);
+  const testData = testDataPath(root);
+  const port = foundryPort(env);
+  const world = testWorld(env);
+  const foundryData = resolveFoundryData({ root, env, home });
+  const { dataDir } = prepareDataPath({ foundryData, testData, port, log });
+
   const modulesDir = join(dataDir, 'modules');
-  isolateDevModules(modulesDir, log);
   linkModule(root, join(modulesDir, id), log);
   log(`🔗 ${id} (module under test) linked from ${root}`);
 

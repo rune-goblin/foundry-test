@@ -1,6 +1,6 @@
 import { chromium } from '@playwright/test';
 import { moduleId as readModuleId, testSystem, testWorld } from './env.js';
-import { joinAsFirstGm, waitForGameReady } from './foundry.js';
+import { joinAsFirstGm, waitForActiveWorld, waitForGameReady } from './foundry.js';
 
 /**
  * Join the launched world as GM and make sure the module is enabled before any spec runs.
@@ -19,14 +19,8 @@ export default async function globalSetup(config) {
     const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 } });
     const isActive = () => page.evaluate((moduleId) => !!window.game?.modules?.get(moduleId)?.active, id);
 
-    await joinAsFirstGm(page);
-
     // reuseExistingServer means a stray Foundry on the port gets reused: fail rather than test it.
-    const found = await page.evaluate(() => ({
-      world: window.game?.world?.id ?? null,
-      system: window.game?.system?.id ?? null,
-      build: window.game?.release?.build ?? null,
-    }));
+    const found = await waitForActiveWorld(baseURL);
     if (found.world !== expectedWorld) {
       throw new Error(
         `Connected to world "${found.world}" but TEST_WORLD is "${expectedWorld}". A stray Foundry is being reused: ` +
@@ -36,6 +30,9 @@ export default async function globalSetup(config) {
     if (expectedSystem && found.system !== expectedSystem) {
       throw new Error(`World "${found.world}" runs system "${found.system}", but TEST_SYSTEM is "${expectedSystem}".`);
     }
+
+    await joinAsFirstGm(page);
+    const build = await page.evaluate(() => window.game.release.build);
 
     if (!(await isActive())) {
       console.log(`[e2e] ${id} is not enabled in "${found.world}"; enabling it and reloading`);
@@ -56,7 +53,7 @@ export default async function globalSetup(config) {
 
     const version = await page.evaluate((moduleId) => window.game.modules.get(moduleId).version, id);
     console.log(
-      `[e2e] Foundry build ${found.build}, world "${found.world}" (system ${found.system}), ${id} ${version} active.`,
+      `[e2e] Foundry build ${build}, world "${found.world}" (system ${found.system}), ${id} ${version} active.`,
     );
   } finally {
     await browser.close();
