@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1
+- The module under test no longer links entries that are links themselves, such as a template's `_foundry-data`, which leads to the real Data folder.
+
 ## 0.2.0
 - `foundry-test create-world [--replace]` builds the shared test world `foundry-test` in a scratch Foundry and copies it into your Data folder: Simple Worldbuilding (installed if missing), a Gamemaster and a Player with no passwords, and libWrapper, Wall Profile, Penumbra, Slow Doors and Wall Murals enabled when installed.
 - Joining works on Foundry 14: its join form names the user field `userId`. 0.1.0 looked for `userid` and could not log in.
