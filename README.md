@@ -1,0 +1,77 @@
+# foundry-test
+
+The Playwright e2e harness for Rune Goblin's Foundry VTT v14 modules, and the `foundry` Claude Code plugin with the Foundry skills. Modules install the harness by git tag and keep no copies of it.
+
+## Harness
+
+Add it to a module's devDependencies with Playwright:
+
+```json
+"devDependencies": {
+  "foundry-test": "github:rune-goblin/foundry-test#0.1.0",
+  "@playwright/test": "^1.61.0"
+}
+```
+
+`playwright.config.js` at the repo root:
+
+```js
+import { defineFoundryConfig } from 'foundry-test';
+export default defineFoundryConfig();
+```
+
+A spec in `test/e2e/`:
+
+```js
+import { test, expect } from 'foundry-test';
+
+test('the module loads', async ({ gmPage, moduleId }) => {
+  expect(await gmPage.evaluate((id) => game.modules.get(id).active, moduleId)).toBe(true);
+});
+```
+
+Run it with `TEST_WORLD=<world> npx playwright test`. Playwright boots a headless Foundry on port 30005 against `test/foundry-data/`, a data path cloned from your own, so your desktop Foundry can stay open. Gitignore `test/foundry-data/`, `test/e2e-report/` and `test/e2e-results/`.
+
+- `defineFoundryConfig(overrides)`: the Playwright config. Top-level keys in `overrides` replace the defaults; `use` is merged.
+- `test`, `expect`: Playwright's, with the `gmPage`, `playerPage`, `joinAs`, `moduleId`, `manifest` and `ignoreErrors` fixtures. A spec fails on an uncaught page error and on a `console.error` from the module.
+- `globalSetup` (also `foundry-test/global-setup`): joins as GM, checks the world and system, enables the module, and logs the Foundry build.
+- `foundry-test setup [--reset-world]` and `foundry-test start`: build the test data path, and boot Foundry on it.
+- Helpers: `joinWorld`, `joinAsFirstGm`, `joinAsFirstPlayer`, `waitForGameReady`, `waitForModuleActive`, `hideNotifications`, `readManifest`, `moduleId`.
+
+The module id comes from `module.json`. `TEST_FOUNDRY_PORT` (30005), `TEST_WORLD` (`foundry-test`) and `TEST_SYSTEM` (any) choose the port, world and system; `FOUNDRY_DATA` and `FOUNDRY_APP` find your Foundry when it isn't in the usual place. `skills/foundry-testing/references/harness.md` has the details and the failures to expect.
+
+The package is plain JavaScript with `.d.ts` types, because Node does not strip types from files inside `node_modules`. It needs Node 22.18 or later.
+
+## Plugin
+
+The repo is its own marketplace, `foundry-test`, holding one plugin, `foundry`, with three skills:
+
+- `foundry-module`: v14 APIs and the no-v1 rules; its TypeScript, Svelte and Vite rules apply only to template-built modules.
+- `foundry-testing`: the test tiers, the harness, the e2e conventions.
+- `foundry-pf2e`: an add-on for PF2e modules.
+
+A module enables it for everyone who opens the repo in Claude Code through `.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "foundry-test": { "source": { "source": "github", "repo": "rune-goblin/foundry-test" } }
+  },
+  "enabledPlugins": { "foundry@foundry-test": true }
+}
+```
+
+To install it at user scope instead:
+
+```
+claude plugin marketplace add rune-goblin/foundry-test
+claude plugin install foundry@foundry-test
+```
+
+`plugin.json` carries no version, so each pushed commit counts as a new version: `claude plugin marketplace update foundry-test` brings it in. To try unpushed changes, start Claude Code with `--plugin-dir` pointing at this repo.
+
+The repo is private: anyone installing the harness or the plugin needs read access.
+
+## Releasing
+
+Run `npm test` and `npm run check`, add the version to `CHANGELOG.md` and `package.json`, commit, and tag it (`git tag 0.1.1 && git push origin main 0.1.1`). Modules move to a new tag by editing their devDependency.

@@ -1,0 +1,68 @@
+# The foundry-test harness
+
+## One run
+
+```
+npx playwright test
+  ├─ webServer:   foundry-test start   → setup, then Foundry on :30005 with --world=$TEST_WORLD
+  ├─ globalSetup: foundry-test         → join as GM, check world/system, enable the module, log the build
+  └─ specs:       test/e2e/*.spec.js   → drive the UI or the module's API, assert game.*
+```
+
+Playwright serves nothing itself: the test Foundry serves the module's files from the repo.
+
+## The test data path
+
+`foundry-test setup` builds `test/foundry-data/` (gitignore it) from the real Foundry Data
+folder: `FOUNDRY_DATA`, else `.dev-paths.json`'s `foundryData`, else the usual install paths.
+
+- `Config/options.json` sets the port and turns UPnP off. `license.json` is copied from the real
+  `Config/`. There is no `admin.txt`, so there is no admin password: specs join a world, never
+  `/setup`.
+- `systems` and `modules` are cloned on every start (copy-on-write on APFS, so seconds and a few
+  MB). Clones keep the test Foundry from taking LevelDB locks on the real packs and worlds, so the
+  desktop Foundry can run during a suite. Set `TEST_FOUNDRY_SKIP_SETUP=1` to boot without
+  re-cloning.
+- The module under test becomes a folder of links to each top-level entry of the repo, with
+  `packs` cloned and `.git` and `test` left out. Edits in the repo are live after a reload. Any
+  other module that the real modules folder links to a repo gets the same treatment, and a module
+  folder whose `packs` links into a repo gets that one entry cloned.
+- The world is cloned once and then kept, with whatever global setup and the specs left in it.
+  `npx foundry-test setup --reset-world` re-clones it.
+
+## Commands
+
+```bash
+npm install
+npx playwright install chromium            # once
+npx foundry-test setup                     # optional: build the data path and see what it cloned
+TEST_WORLD=my-world npm run test:e2e       # boot Foundry if needed, run the specs
+npx playwright test --ui                   # Playwright UI mode
+npx playwright show-report test/e2e-report # the last HTML report
+TEST_WORLD=my-world npx foundry-test start # just boot the test Foundry, for poking at it
+```
+
+Environment: `TEST_FOUNDRY_PORT` (30005), `TEST_WORLD` (`foundry-test`), `TEST_SYSTEM` (any),
+`FOUNDRY_DATA`, `FOUNDRY_APP` (the folder holding Foundry's `main.js`), `FOUNDRY_VERSION` (14,
+for the versioned app name), `TEST_FOUNDRY_SKIP_SETUP=1`.
+
+## Failures before any spec
+
+- **`No active world at this port`**: Foundry started without the world, almost always because it
+  needs migration. Open it once in the desktop Foundry, let it migrate, re-run.
+- **`Connected to world "x" but TEST_WORLD is "y"`**: a Foundry left on the port was reused. Stop
+  it (`lsof -ti:30005 | xargs kill`) and re-run.
+- **`World "x" not found`**: the message lists the worlds in the real Data folder.
+- **`license.json not found`**: the real `Config/` has no licence; activate Foundry once.
+- **The module stays inactive after enabling**: open the test world in the test Foundry
+  (`npx foundry-test start`, then the port in a browser), enable it in Manage Modules, re-run.
+- **Webserver timeout**: run `npx foundry-test start` by hand to see Foundry's own output.
+  `test/foundry-data/Logs/` holds its logs.
+
+## Overriding the config
+
+`defineFoundryConfig(overrides)` replaces any top-level Playwright key and merges `use`:
+
+```js
+export default defineFoundryConfig({ testDir: './e2e', use: { trace: 'on' } });
+```

@@ -1,0 +1,14 @@
+{
+  "name": "foundry-test",
+  "description": "Rune Goblin's Foundry VTT module tools for Claude Code.",
+  "owner": {
+    "name": "Mark Pearce"
+  },
+  "plugins": [
+    {
+      "name": "foundry",
+      "source": "./",
+      "description": "Foundry VTT v14 module authoring and testing skills, with a PF2e add-on."
+    }
+  ]
+}

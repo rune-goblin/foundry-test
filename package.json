@@ -1,0 +1,44 @@
+{
+  "name": "foundry-test",
+  "version": "0.1.0",
+  "description": "Playwright e2e harness for Foundry VTT v14 modules, and the Foundry skills plugin for Claude Code",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:rune-goblin/foundry-test",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "bin": {
+    "foundry-test": "cli/foundry-test.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./global-setup": {
+      "types": "./src/global-setup.d.ts",
+      "default": "./src/global-setup.js"
+    }
+  },
+  "files": [
+    "cli",
+    "src",
+    "index.js",
+    "index.d.ts"
+  ],
+  "scripts": {
+    "test": "vitest run && playwright test -c test/harness",
+    "check": "tsc --noEmit -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@playwright/test": "^1.61.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.61.0",
+    "@types/node": "^22.12.0",
+    "typescript": "^5.9.2",
+    "vitest": "^4.1.5"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "foundry",
+  "description": "Foundry VTT v14 module skills: authoring (v14 APIs, no v1; TypeScript, Svelte and Vite for template-built modules), testing with the foundry-test Playwright harness, and a PF2e add-on.",
+  "author": {
+    "name": "Mark Pearce"
+  },
+  "repository": "https://github.com/rune-goblin/foundry-test",
+  "keywords": [
+    "foundry",
+    "foundryvtt",
+    "playwright",
+    "pf2e"
+  ]
+}
