@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+- `foundry-test create-world [--replace]` builds the shared test world `foundry-test` in a scratch Foundry and copies it into your Data folder: Simple Worldbuilding (installed if missing), a Gamemaster and a Player with no passwords, and libWrapper, Wall Profile, Penumbra, Slow Doors and Wall Murals enabled when installed.
+- Joining works on Foundry 14: its join form names the user field `userId`. 0.1.0 looked for `userid` and could not log in.
+- Global setup waits for `/api/status` to report the world active before joining; Foundry answers `/join` while a launch is still loading. It checks the world and system from that status. `waitForActiveWorld(baseURL)` is exported.
+
 ## 0.1.0
 - The harness from the generic template, as plain JavaScript with `.d.ts` types: `defineFoundryConfig()`, `globalSetup`, and the `test` / `expect` fixtures with `gmPage`, `playerPage` and `joinAs`.
 - Specs fail on an uncaught page error and on the module's `console.error`. Global setup logs `game.release.build`.

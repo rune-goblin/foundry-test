@@ -14,8 +14,8 @@ const world = `{ id: 'foundry-test' }`;
 
 const join = page(`
   window.game = { view: 'join', world: ${world}, users: new Map(${JSON.stringify(users.map((u) => [u.id, u]))}) };
-  document.body.innerHTML = '<select name="userid">' + ${JSON.stringify(users.map((u) => `<option value="${u.id}">${u.name}</option>`).join(''))} +
-    '</select><input name="password"><button name="join">Join</button>';
+  document.body.innerHTML = '<form id="join-game-form"><select name="userId">' + ${JSON.stringify(users.map((u) => `<option value="${u.id}">${u.name}</option>`).join(''))} +
+    '</select><input name="password" type="password"><button name="join" type="button">Join</button></form>';
   document.querySelector('button').onclick = () => {
     location.href = '/game?user=' + document.querySelector('select').value;
   };
@@ -51,6 +51,11 @@ createServer((req, res) => {
   if (url.pathname.endsWith('/fail.js')) {
     res.setHeader('content-type', 'text/javascript');
     res.end(`console.error('something failed');`);
+    return;
+  }
+  if (url.pathname === '/api/status') {
+    res.setHeader('content-type', 'application/json');
+    res.end(JSON.stringify({ active: true, version: '14.371', world: 'foundry-test', system: 'worldbuilding' }));
     return;
   }
   res.setHeader('content-type', 'text/html');

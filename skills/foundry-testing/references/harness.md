@@ -35,8 +35,9 @@ folder: `FOUNDRY_DATA`, else `.dev-paths.json`'s `foundryData`, else the usual i
 ```bash
 npm install
 npx playwright install chromium            # once
+npx foundry-test create-world              # once per machine: the shared world (SKILL.md, The test world)
 npx foundry-test setup                     # optional: build the data path and see what it cloned
-TEST_WORLD=my-world npm run test:e2e       # boot Foundry if needed, run the specs
+npm run test:e2e                           # boot Foundry if needed, run the specs (TEST_WORLD picks another world)
 npx playwright test --ui                   # Playwright UI mode
 npx playwright show-report test/e2e-report # the last HTML report
 TEST_WORLD=my-world npx foundry-test start # just boot the test Foundry, for poking at it
@@ -48,8 +49,10 @@ for the versioned app name), `TEST_FOUNDRY_SKIP_SETUP=1`.
 
 ## Failures before any spec
 
-- **`No active world at this port`**: Foundry started without the world, almost always because it
-  needs migration. Open it once in the desktop Foundry, let it migrate, re-run.
+- **`No active world at this port`** or **`No world became active`**: Foundry started without the
+  world, almost always because it needs migration. Open it once in the desktop Foundry, let it
+  migrate, re-run.
+- **`World "foundry-test" not found`**: build the shared world with `npx foundry-test create-world`.
 - **`Connected to world "x" but TEST_WORLD is "y"`**: a Foundry left on the port was reused. Stop
   it (`lsof -ti:30005 | xargs kill`) and re-run.
 - **`World "x" not found`**: the message lists the worlds in the real Data folder.
@@ -58,6 +61,15 @@ for the versioned app name), `TEST_FOUNDRY_SKIP_SETUP=1`.
   (`npx foundry-test start`, then the port in a browser), enable it in Manage Modules, re-run.
 - **Webserver timeout**: run `npx foundry-test start` by hand to see Foundry's own output.
   `test/foundry-data/Logs/` holds its logs.
+
+## create-world failures
+
+- **`Port 30005 is in use`**: another test Foundry (any repo's) holds the port. Set
+  `TEST_FOUNDRY_PORT` to a free one; this changes nothing else.
+- **`… is open in another process`** (with `--replace`): a Foundry has the world launched. Return
+  it to setup.
+- **Anything after Foundry starts**: the scratch data path is kept, and the error ends with
+  Foundry's log. Delete the scratch folder once you have read it.
 
 ## Overriding the config
 

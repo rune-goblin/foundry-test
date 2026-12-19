@@ -72,9 +72,28 @@ files or names the module. A test that expects one lists it:
 
 ## The test world
 
-Any world works if its Gamemaster has no password and it is migrated to the running Foundry build
-(`--world` won't launch a world that needs migration). `playerPage` also needs a Player without a
-password. The first run enables the module in the cloned world and reloads; later runs find it on.
+The shared world is `foundry-test`, the default `TEST_WORLD`. It runs Simple Worldbuilding, has a
+Gamemaster and a Player with no passwords, and enables libWrapper, Wall Profile, Penumbra, Slow
+Doors and Wall Murals. Build it once per machine, from any repo that installs `foundry-test`:
+
+```bash
+npx foundry-test create-world             # build it
+npx foundry-test create-world --replace   # rebuild it: after installing a missing module, or to reset it
+```
+
+The command boots a scratch Foundry, installs Simple Worldbuilding if your Data folder lacks it,
+creates the world, adds the Player, enables each shared module that is installed and names the
+ones that aren't, then copies the world (and the system) into your Data folder. Install the shared
+modules first; link a module you develop into `Data/modules` (`ln -s <repo> <Data>/modules/<id>`).
+Your desktop Foundry can stay open, as long as it hasn't launched `foundry-test`.
+
+Each module's runs work on their own clone of the world in `test/foundry-data/`, cloned once and
+kept. After a rebuild, refresh the clone with `npx foundry-test setup --reset-world`.
+
+Another world works too: set `TEST_WORLD` to one whose Gamemaster has no password and that is
+migrated to the running Foundry build (`--world` won't launch a world that needs migration).
+`playerPage` also needs a Player without a password. The first run enables the module in the
+cloned world and reloads; later runs find it on.
 
 ## Writing an e2e spec
 
