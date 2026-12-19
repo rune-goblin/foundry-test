@@ -7,20 +7,31 @@ const USAGE = `Usage: foundry-test <command>
 
   setup [--reset-world]   Build test/foundry-data: a Foundry data path cloned from yours
   start                   Run setup, then boot Foundry headless on it with TEST_WORLD
-  create-world [--replace]
-                          Build the shared test world (Simple Worldbuilding, shared modules on)
-                          in a scratch Foundry and copy it into your Data folder
+  create-world [--system <id>] [--replace]
+                          Build a shared test world in a scratch Foundry and copy it into your
+                          Data folder: worldbuilding (default) builds foundry-test, pf2e builds
+                          pf2e-test
 
 Environment: TEST_FOUNDRY_PORT (30005), TEST_WORLD (foundry-test), TEST_SYSTEM (any),
 FOUNDRY_DATA, FOUNDRY_APP, FOUNDRY_VERSION (14), TEST_FOUNDRY_SKIP_SETUP=1 (start only).`;
 
 const [command, ...args] = process.argv.slice(2);
 
+function option(name) {
+  const at = args.indexOf(`--${name}`);
+  if (at !== -1) {
+    const value = args[at + 1];
+    if (!value || value.startsWith('--')) throw new Error(`--${name} needs a value`);
+    return value;
+  }
+  return args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+}
+
 try {
   if (command === 'setup') {
     setupTestData({ resetWorld: args.includes('--reset-world') });
   } else if (command === 'create-world') {
-    await createWorld({ replace: args.includes('--replace') });
+    await createWorld({ system: option('system'), replace: args.includes('--replace') });
   } else if (command === 'start') {
     process.exitCode = await startFoundry();
   } else {

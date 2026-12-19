@@ -72,20 +72,26 @@ files or names the module. A test that expects one lists it:
 
 ## The test world
 
-The shared world is `foundry-test`, the default `TEST_WORLD`. It runs Simple Worldbuilding, has a
-Gamemaster and a Player with no passwords, and enables libWrapper, Wall Profile, Penumbra, Slow
-Doors and Wall Murals. Build it once per machine, from any repo that installs `foundry-test`:
+`create-world` builds one shared world per system, each with a Gamemaster and a Player with no
+passwords. Build the one your module needs once per machine, from any repo that installs
+`foundry-test`:
+
+- `foundry-test`, the default `TEST_WORLD`: Simple Worldbuilding, with libWrapper, Wall Profile,
+  Penumbra, Slow Doors and Wall Murals.
+- `pf2e-test`: PF2e, with libWrapper. A PF2e module sets `TEST_WORLD=pf2e-test` and
+  `TEST_SYSTEM=pf2e` in `playwright.config.ts`.
 
 ```bash
-npx foundry-test create-world             # build it
-npx foundry-test create-world --replace   # rebuild it: after installing a missing module, or to reset it
+npx foundry-test create-world                         # build foundry-test
+npx foundry-test create-world --system pf2e           # build pf2e-test
+npx foundry-test create-world --system pf2e --replace # rebuild it: after installing a missing module, or to reset it
 ```
 
-The command boots a scratch Foundry, installs Simple Worldbuilding if your Data folder lacks it,
-creates the world, adds the Player, enables each shared module that is installed and names the
-ones that aren't, then copies the world (and the system) into your Data folder. Install the shared
-modules first; link a module you develop into `Data/modules` (`ln -s <repo> <Data>/modules/<id>`).
-Your desktop Foundry can stay open, as long as it hasn't launched `foundry-test`.
+The command boots a scratch Foundry, installs the system if your Data folder lacks it, creates the
+world, adds the Player, enables each preset module that is installed and names the ones that
+aren't, then copies the world (and the system) into your Data folder. Install the preset modules
+first; link a module you develop into `Data/modules` (`ln -s <repo> <Data>/modules/<id>`). Your
+desktop Foundry can stay open, as long as it hasn't launched the world being built.
 
 Each module's runs work on their own clone of the world in `test/foundry-data/`, cloned once and
 kept. After a rebuild, refresh the clone with `npx foundry-test setup --reset-world`.

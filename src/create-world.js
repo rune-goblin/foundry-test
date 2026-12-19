@@ -4,20 +4,35 @@ import { connect } from 'node:net';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
-import { foundryPort, testWorld } from './env.js';
+import { foundryPort } from './env.js';
 import { joinAsFirstGm, waitForActiveWorld, waitForGameReady } from './foundry.js';
 import { cloneTree, prepareDataPath, removePath, resolveFoundryData } from './setup.js';
 import { findFoundryApp } from './start.js';
 
-export const SHARED_SYSTEM = {
-  id: 'worldbuilding',
-  manifest: 'https://raw.githubusercontent.com/foundryvtt/worldbuilding/master/system.json',
+export const DEFAULT_SYSTEM = 'worldbuilding';
+
+export const SYSTEM_PRESETS = {
+  worldbuilding: {
+    manifest: 'https://raw.githubusercontent.com/foundryvtt/worldbuilding/master/system.json',
+    world: 'foundry-test',
+    title: 'Foundry Test',
+    modules: ['lib-wrapper', 'wall-profile', 'penumbra', 'slow-doors', 'penumbra-wall-murals'],
+  },
+  pf2e: {
+    manifest: 'https://raw.githubusercontent.com/foundryvtt/pf2e/v14-dev/system.pf2e.json',
+    world: 'pf2e-test',
+    title: 'PF2e Test',
+    modules: ['lib-wrapper'],
+  },
 };
 
-export const SHARED_MODULES = ['lib-wrapper', 'wall-profile', 'penumbra', 'slow-doors', 'penumbra-wall-murals'];
+export function systemPreset(system = DEFAULT_SYSTEM) {
+  const preset = SYSTEM_PRESETS[system];
+  if (!preset) throw new Error(`No world preset for system "${system}". Known systems: ${Object.keys(SYSTEM_PRESETS).join(', ')}.`);
+  return { system, ...preset };
+}
 
-const TITLE = 'Foundry Test';
-const DESCRIPTION = 'Shared e2e world for rune-goblin modules, built by npx foundry-test create-world. Rebuild it with --replace rather than editing it.';
+const description = (system) => `Shared e2e world for rune-goblin modules, built by npx foundry-test create-world --system ${system}. Rebuild it with --replace rather than editing it.`;
 
 async function waitFor(what, fn, { timeout = 120_000, interval = 500, retry = () => true, alive } = {}) {
   const until = Date.now() + timeout;
@@ -64,8 +79,8 @@ async function post(base, route, body) {
   return json;
 }
 
-function installedModules(modulesDir) {
-  return SHARED_MODULES.filter((id) => existsSync(join(modulesDir, id, 'module.json')));
+function installedModules(modulesDir, wanted) {
+  return wanted.filter((id) => existsSync(join(modulesDir, id, 'module.json')));
 }
 
 // Replacing a world the developer's own Foundry has open would pull its LevelDB out from under it.
@@ -125,14 +140,15 @@ async function enableModules(base, ids, log) {
 }
 
 /**
- * Build the shared test world in a scratch Foundry and copy it into the real Data folder: Simple
- * Worldbuilding, the Gamemaster Foundry creates and a Player (neither with a password), and every
- * installed shared module on.
+ * Build a shared test world in a scratch Foundry and copy it into the real Data folder: the preset's
+ * system, the Gamemaster Foundry creates and a Player (neither with a password), and every installed
+ * preset module on.
  */
 export async function createWorld({
-  root = process.cwd(), env = process.env, home = homedir(), replace = false, log = console.log,
+  root = process.cwd(), env = process.env, home = homedir(), system = DEFAULT_SYSTEM, replace = false, log = console.log,
 } = {}) {
-  const world = testWorld(env);
+  const preset = systemPreset(system);
+  const { world } = preset;
   const port = foundryPort(env);
   const base = `http://127.0.0.1:${port}`;
   const foundryData = resolveFoundryData({ root, env, home });
@@ -146,9 +162,9 @@ export async function createWorld({
 
   const scratch = mkdtempSync(join(tmpdir(), 'foundry-test-world-'));
   const { dataDir } = prepareDataPath({ foundryData, testData: scratch, port, log });
-  const systemNeeded = !existsSync(join(dataDir, 'systems', SHARED_SYSTEM.id, 'system.json'));
-  const modules = installedModules(join(dataDir, 'modules'));
-  const missing = SHARED_MODULES.filter((id) => !modules.includes(id));
+  const systemNeeded = !existsSync(join(dataDir, 'systems', system, 'system.json'));
+  const modules = installedModules(join(dataDir, 'modules'), preset.modules);
+  const missing = preset.modules.filter((id) => !modules.includes(id));
 
   const logPath = join(scratch, 'foundry.log');
   const out = openSync(logPath, 'a');
@@ -162,14 +178,14 @@ export async function createWorld({
   try {
     await waitFor('Foundry to answer', async () => (await fetch(`${base}/`, { redirect: 'manual' })).status > 0, { alive });
     if (systemNeeded) {
-      log(`📥 installing ${SHARED_SYSTEM.id} from ${SHARED_SYSTEM.manifest}`);
-      await post(base, 'setup', { action: 'installPackage', type: 'system', id: SHARED_SYSTEM.id, manifest: SHARED_SYSTEM.manifest });
+      log(`📥 installing ${system} from ${preset.manifest}`);
+      await post(base, 'setup', { action: 'installPackage', type: 'system', id: system, manifest: preset.manifest });
     }
     // An install finishes after its request returns; createWorld fails until the system is registered.
-    await waitFor(`${SHARED_SYSTEM.id} to install`, () => post(base, 'create', {
-      action: 'createWorld', id: world, title: TITLE, system: SHARED_SYSTEM.id, description: DESCRIPTION,
+    await waitFor(`${system} to install`, () => post(base, 'create', {
+      action: 'createWorld', id: world, title: preset.title, system, description: description(system),
     }), { alive, retry: (error) => /does not seem to exist/.test(error.message) });
-    log(`🌍 created world "${world}" (${SHARED_SYSTEM.id})`);
+    log(`🌍 created world "${world}" (${system})`);
     await post(base, 'setup', { action: 'launchWorld', world });
     await waitForActiveWorld(base);
     state = await enableModules(base, modules, log);
@@ -183,11 +199,11 @@ export async function createWorld({
   cloneTree(join(dataDir, 'worlds', world), target, log);
   log(`📦 copied the world to ${target}`);
   if (systemNeeded) {
-    cloneTree(join(dataDir, 'systems', SHARED_SYSTEM.id), join(foundryData, 'systems', SHARED_SYSTEM.id), log);
-    log(`📦 copied ${SHARED_SYSTEM.id} to ${join(foundryData, 'systems')}`);
+    cloneTree(join(dataDir, 'systems', system), join(foundryData, 'systems', system), log);
+    log(`📦 copied ${system} to ${join(foundryData, 'systems')}`);
   }
   removePath(scratch);
   log(`\n✨ World "${world}" ready: Foundry build ${state.build}, ${state.system}, users ${state.users.join(', ')}.`);
-  if (missing.length) log(`⚠️  Not installed, so left off: ${missing.join(', ')}. After installing, run: npx foundry-test create-world --replace`);
+  if (missing.length) log(`⚠️  Not installed, so left off: ${missing.join(', ')}. After installing, run: npx foundry-test create-world --system ${system} --replace`);
   return { world, target, modules, missing, ...state };
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+- `foundry-test create-world --system <id>` picks a preset: `worldbuilding` (the default) builds `foundry-test` as before; `pf2e` builds `pf2e-test` with PF2e and libWrapper, installing PF2e from its v14 manifest when your Data folder lacks it.
+- `create-world` takes the world id from the preset and no longer reads `TEST_WORLD`.
+
 ## 0.2.1
 - The module under test no longer links entries that are links themselves, such as a template's `_foundry-data`, which leads to the real Data folder.
 

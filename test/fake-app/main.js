@@ -12,6 +12,7 @@ const settingsFile = () => join(data, 'worlds', world, 'data', 'settings.json');
 const readSettings = () => (existsSync(settingsFile()) ? JSON.parse(readFileSync(settingsFile(), 'utf8')) : {});
 const usersFile = () => join(data, 'worlds', world, 'data', 'users.json');
 const readUsers = () => (existsSync(usersFile()) ? JSON.parse(readFileSync(usersFile(), 'utf8')) : [{ id: 'gm1', name: 'Gamemaster', role: 4 }]);
+const worldSystem = () => JSON.parse(readFileSync(join(data, 'worlds', world, 'world.json'), 'utf8')).system;
 const installed = () => readdirSync(join(data, 'modules')).filter((id) => existsSync(join(data, 'modules', id, 'module.json')));
 
 const page = (script) => `<!doctype html><html><body><script>${script}</script></body></html>`;
@@ -29,7 +30,7 @@ const gamePage = () => {
     window.User = { create: (d) => fetch('/users', { method: 'POST', body: JSON.stringify(d) }) };
     window.game = {
       users: ${JSON.stringify(readUsers())},
-      ready: true, view: 'game', release: { build: 371 }, system: { id: 'worldbuilding', version: '0.8.2' },
+      ready: true, view: 'game', release: { build: 371 }, system: { id: ${JSON.stringify(worldSystem())}, version: '1.0.0' },
       modules: new Map(${JSON.stringify(modules)}),
       settings: {
         get: () => (${JSON.stringify(config)}),
@@ -80,7 +81,7 @@ createServer((req, res) => {
     }
     if (url.pathname === '/api/status') {
       res.setHeader('content-type', 'application/json');
-      return res.end(JSON.stringify(world ? { active: true, world, system: 'worldbuilding' } : { active: false }));
+      return res.end(JSON.stringify(world ? { active: true, world, system: worldSystem() } : { active: false }));
     }
     res.setHeader('content-type', 'text/html');
     if (url.pathname === '/join' && world) return res.end(joinPage());

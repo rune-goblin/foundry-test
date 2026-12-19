@@ -35,7 +35,7 @@ folder: `FOUNDRY_DATA`, else `.dev-paths.json`'s `foundryData`, else the usual i
 ```bash
 npm install
 npx playwright install chromium            # once
-npx foundry-test create-world              # once per machine: the shared world (SKILL.md, The test world)
+npx foundry-test create-world              # once per machine: the shared world (SKILL.md, The test world); --system pf2e for pf2e-test
 npx foundry-test setup                     # optional: build the data path and see what it cloned
 npm run test:e2e                           # boot Foundry if needed, run the specs (TEST_WORLD picks another world)
 npx playwright test --ui                   # Playwright UI mode
@@ -52,7 +52,8 @@ for the versioned app name), `TEST_FOUNDRY_SKIP_SETUP=1`.
 - **`No active world at this port`** or **`No world became active`**: Foundry started without the
   world, almost always because it needs migration. Open it once in the desktop Foundry, let it
   migrate, re-run.
-- **`World "foundry-test" not found`**: build the shared world with `npx foundry-test create-world`.
+- **`World "foundry-test" not found`**: build the shared world with `npx foundry-test create-world`;
+  for `pf2e-test`, add `--system pf2e`.
 - **`Connected to world "x" but TEST_WORLD is "y"`**: a Foundry left on the port was reused. Stop
   it (`lsof -ti:30005 | xargs kill`) and re-run.
 - **`World "x" not found`**: the message lists the worlds in the real Data folder.
@@ -64,6 +65,7 @@ for the versioned app name), `TEST_FOUNDRY_SKIP_SETUP=1`.
 
 ## create-world failures
 
+- **`No world preset for system "x"`**: `--system` takes `worldbuilding` or `pf2e`.
 - **`Port 30005 is in use`**: another test Foundry (any repo's) holds the port. Set
   `TEST_FOUNDRY_PORT` to a free one; this changes nothing else.
 - **`… is open in another process`** (with `--replace`): a Foundry has the world launched. Return

@@ -30,13 +30,13 @@ test('the module loads', async ({ gmPage, moduleId }) => {
 });
 ```
 
-Build the shared test world once per machine with `npx foundry-test create-world`, then run the specs with `npx playwright test`. Playwright boots a headless Foundry on port 30005 against `test/foundry-data/`, a data path cloned from your own, so your desktop Foundry can stay open. Gitignore `test/foundry-data/`, `test/e2e-report/` and `test/e2e-results/`.
+Build the shared test world once per machine with `npx foundry-test create-world` (`--system pf2e` for a PF2e module's `pf2e-test`), then run the specs with `npx playwright test`. Playwright boots a headless Foundry on port 30005 against `test/foundry-data/`, a data path cloned from your own, so your desktop Foundry can stay open. Gitignore `test/foundry-data/`, `test/e2e-report/` and `test/e2e-results/`.
 
 - `defineFoundryConfig(overrides)`: the Playwright config. Top-level keys in `overrides` replace the defaults; `use` is merged.
 - `test`, `expect`: Playwright's, with the `gmPage`, `playerPage`, `joinAs`, `moduleId`, `manifest` and `ignoreErrors` fixtures. A spec fails on an uncaught page error and on a `console.error` from the module.
 - `globalSetup` (also `foundry-test/global-setup`): joins as GM, checks the world and system, enables the module, and logs the Foundry build.
 - `foundry-test setup [--reset-world]` and `foundry-test start`: build the test data path, and boot Foundry on it.
-- `foundry-test create-world [--replace]`: build the shared world `foundry-test` (Simple Worldbuilding, a Gamemaster and a Player with no passwords, the shared modules on) in a scratch Foundry and copy it into your Data folder.
+- `foundry-test create-world [--system <id>] [--replace]`: build a shared world in a scratch Foundry and copy it into your Data folder, with a Gamemaster and a Player with no passwords and the preset's modules on. `worldbuilding` (the default) builds `foundry-test` with Simple Worldbuilding, libWrapper, Wall Profile, Penumbra, Slow Doors and Wall Murals; `pf2e` builds `pf2e-test` with PF2e and libWrapper.
 - Helpers: `joinWorld`, `joinAsFirstGm`, `joinAsFirstPlayer`, `waitForActiveWorld`, `waitForGameReady`, `waitForModuleActive`, `hideNotifications`, `readManifest`, `moduleId`.
 
 The module id comes from `module.json`. `TEST_FOUNDRY_PORT` (30005), `TEST_WORLD` (`foundry-test`) and `TEST_SYSTEM` (any) choose the port, world and system; `FOUNDRY_DATA` and `FOUNDRY_APP` find your Foundry when it isn't in the usual place. `skills/foundry-testing/references/harness.md` has the details and the failures to expect.
