@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { createWorld } from '../src/create-world.js';
+import { openFoundry } from '../src/open.js';
 import { setupTestData } from '../src/setup.js';
 import { startFoundry } from '../src/start.js';
 
@@ -7,6 +8,8 @@ const USAGE = `Usage: foundry-test <command>
 
   setup [--reset-world]   Build test/foundry-data: a Foundry data path cloned from yours
   start                   Run setup, then boot Foundry headless on it with TEST_WORLD
+  open [--no-browser]     Boot Foundry on a free port for you and an agent to share: you join as
+                          Gamemaster, the agent as the Assistant GM
   create-world [--system <id>] [--replace]
                           Build a shared test world in a scratch Foundry and copy it into your
                           Data folder: worldbuilding (default) builds foundry-test, pf2e builds
@@ -32,6 +35,8 @@ try {
     setupTestData({ resetWorld: args.includes('--reset-world') });
   } else if (command === 'create-world') {
     await createWorld({ system: option('system'), replace: args.includes('--replace') });
+  } else if (command === 'open') {
+    process.exitCode = await openFoundry({ browser: !args.includes('--no-browser') });
   } else if (command === 'start') {
     process.exitCode = await startFoundry();
   } else {

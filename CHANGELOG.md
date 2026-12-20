@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+- `foundry-test open [--no-browser]` boots the test Foundry on the first free port from `TEST_FOUNDRY_PORT`, waits for the world, prints the join URL and opens it in your browser. It is for a person and an agent looking at the same world: you join as Gamemaster, the agent as the Assistant GM.
+- `create-world` adds a third user, `Assistant`, with the Assistant GM role and no password. `open` adds it to a world built before 0.4.0, in the test copy only.
+- `joinAsAssistant(page)` joins as that user. An Assistant GM counts as a GM, and Foundry gives work for "the active GM" to the highest role online, so the Gamemaster's client keeps it while both are in the world.
+- `skills/foundry-testing/references/pairing.md` tells an agent how to share a world with a person.
+
 ## 0.3.0
 - `foundry-test create-world --system <id>` picks a preset: `worldbuilding` (the default) builds `foundry-test` as before; `pf2e` builds `pf2e-test` with PF2e and libWrapper, installing PF2e from its v14 manifest when your Data folder lacks it.
 - `create-world` takes the world id from the preset and no longer reads `TEST_WORLD`.

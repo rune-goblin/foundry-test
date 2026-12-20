@@ -26,7 +26,7 @@ const gamePage = () => {
   const config = readSettings()['core.moduleConfiguration'] ?? {};
   const modules = installed().map((id) => [id, { active: config[id] === true }]);
   return page(`
-    window.CONST = { USER_ROLES: { PLAYER: 1, GAMEMASTER: 4 } };
+    window.CONST = { USER_ROLES: { PLAYER: 1, ASSISTANT: 3, GAMEMASTER: 4 } };
     window.User = { create: (d) => fetch('/users', { method: 'POST', body: JSON.stringify(d) }) };
     window.game = {
       users: ${JSON.stringify(readUsers())},

@@ -36,8 +36,9 @@ Build the shared test world once per machine with `npx foundry-test create-world
 - `test`, `expect`: Playwright's, with the `gmPage`, `playerPage`, `joinAs`, `moduleId`, `manifest` and `ignoreErrors` fixtures. A spec fails on an uncaught page error and on a `console.error` from the module.
 - `globalSetup` (also `foundry-test/global-setup`): joins as GM, checks the world and system, enables the module, and logs the Foundry build.
 - `foundry-test setup [--reset-world]` and `foundry-test start`: build the test data path, and boot Foundry on it.
-- `foundry-test create-world [--system <id>] [--replace]`: build a shared world in a scratch Foundry and copy it into your Data folder, with a Gamemaster and a Player with no passwords and the preset's modules on. `worldbuilding` (the default) builds `foundry-test` with Simple Worldbuilding, libWrapper, Wall Profile, Penumbra, Slow Doors and Wall Murals; `pf2e` builds `pf2e-test` with PF2e and libWrapper.
-- Helpers: `joinWorld`, `joinAsFirstGm`, `joinAsFirstPlayer`, `waitForActiveWorld`, `waitForGameReady`, `waitForModuleActive`, `hideNotifications`, `readManifest`, `moduleId`.
+- `foundry-test create-world [--system <id>] [--replace]`: build a shared world in a scratch Foundry and copy it into your Data folder, with a Gamemaster, a Player and an Assistant GM with no passwords and the preset's modules on. `worldbuilding` (the default) builds `foundry-test` with Simple Worldbuilding, libWrapper, Wall Profile, Penumbra, Slow Doors and Wall Murals; `pf2e` builds `pf2e-test` with PF2e and libWrapper.
+- `foundry-test open [--no-browser]`: boot the test Foundry on a free port and open its join page, for you and an agent to look at the same world. You join as Gamemaster, the agent as Assistant.
+- Helpers: `joinWorld`, `joinAsFirstGm`, `joinAsFirstPlayer`, `joinAsAssistant`, `waitForActiveWorld`, `waitForGameReady`, `waitForModuleActive`, `hideNotifications`, `readManifest`, `moduleId`.
 
 The module id comes from `module.json`. `TEST_FOUNDRY_PORT` (30005), `TEST_WORLD` (`foundry-test`) and `TEST_SYSTEM` (any) choose the port, world and system; `FOUNDRY_DATA` and `FOUNDRY_APP` find your Foundry when it isn't in the usual place. `skills/foundry-testing/references/harness.md` has the details and the failures to expect.
 

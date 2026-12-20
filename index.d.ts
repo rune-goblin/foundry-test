@@ -45,6 +45,9 @@ export declare function readJoinScreen(page: Page): Promise<{ view: string | nul
 export declare function joinWorld(page: Page, user: string, password?: string): Promise<JoinedUser>;
 export declare function joinAsFirstGm(page: Page): Promise<JoinedUser>;
 export declare function joinAsFirstPlayer(page: Page): Promise<JoinedUser>;
+/** Join as the world's Assistant GM, the user an agent takes beside a person who holds the Gamemaster. */
+export declare function joinAsAssistant(page: Page): Promise<JoinedUser>;
+export declare const ASSISTANT_NAME: string;
 export declare function waitForGameReady(page: Page): Promise<void>;
 export interface FoundryStatus { active: boolean; version: string; world?: string; system?: string; systemVersion?: string; users?: number; uptime?: number }
 export declare function waitForActiveWorld(baseURL: string, options?: { timeout?: number }): Promise<FoundryStatus>;

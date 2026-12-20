@@ -70,10 +70,16 @@ Every spec fails on an uncaught page error, and on a `console.error` that comes 
 files or names the module. A test that expects one lists it:
 `test.use({ ignoreErrors: [/pattern/] })`.
 
+## Sharing a world with the user
+
+When the user wants to look at something in Foundry with you, or a check needs real rendering,
+run `npx foundry-test open` and join beside them as the Assistant GM. Read `references/pairing.md`
+first: it covers the roles, the browser to use, and what to leave as you found it.
+
 ## The test world
 
-`create-world` builds one shared world per system, each with a Gamemaster and a Player with no
-passwords. Build the one your module needs once per machine, from any repo that installs
+`create-world` builds one shared world per system, each with a Gamemaster, a Player and an Assistant GM
+with no passwords. Build the one your module needs once per machine, from any repo that installs
 `foundry-test`:
 
 - `foundry-test`, the default `TEST_WORLD`: Simple Worldbuilding, with libWrapper, Wall Profile,

@@ -1,11 +1,11 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { closeSync, existsSync, mkdtempSync, openSync, readFileSync } from 'node:fs';
-import { connect } from 'node:net';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { foundryPort } from './env.js';
-import { joinAsFirstGm, waitForActiveWorld, waitForGameReady } from './foundry.js';
+import { addMissingUsers, joinAsFirstGm, waitForActiveWorld, waitForGameReady } from './foundry.js';
+import { portInUse } from './ports.js';
 import { cloneTree, prepareDataPath, removePath, resolveFoundryData } from './setup.js';
 import { findFoundryApp } from './start.js';
 
@@ -49,14 +49,6 @@ async function waitFor(what, fn, { timeout = 120_000, interval = 500, retry = ()
     await new Promise((r) => setTimeout(r, interval));
   }
   throw new Error(`Timed out after ${timeout / 1000}s waiting for ${what}${last ? `: ${last.message}` : ''}`);
-}
-
-function portInUse(port) {
-  return new Promise((resolve) => {
-    const socket = connect(port, '127.0.0.1');
-    socket.once('connect', () => { socket.destroy(); resolve(true); });
-    socket.once('error', () => resolve(false));
-  });
 }
 
 async function post(base, route, body) {
@@ -116,10 +108,10 @@ async function enableModules(base, ids, log) {
   try {
     const page = await (await browser.newContext({ baseURL: base })).newPage();
     const gm = await joinAsFirstGm(page);
-    log(`👤 joined as ${gm.name} (no password); adding a Player if there is none`);
+    log(`👤 joined as ${gm.name} (no password); adding a Player and an Assistant GM if there is none`);
+    await addMissingUsers(page);
     await page.evaluate(async (modules) => {
-      const { game, CONST, User } = window;
-      if (!game.users.some((u) => u.role === CONST.USER_ROLES.PLAYER)) await User.create({ name: 'Player', role: CONST.USER_ROLES.PLAYER });
+      const { game } = window;
       const config = { ...game.settings.get('core', 'moduleConfiguration') };
       for (const id of modules) config[id] = true;
       await game.settings.set('core', 'moduleConfiguration', config);
@@ -141,8 +133,8 @@ async function enableModules(base, ids, log) {
 
 /**
  * Build a shared test world in a scratch Foundry and copy it into the real Data folder: the preset's
- * system, the Gamemaster Foundry creates and a Player (neither with a password), and every installed
- * preset module on.
+ * system, the Gamemaster Foundry creates, a Player and an Assistant GM (none with a password), and
+ * every installed preset module on.
  */
 export async function createWorld({
   root = process.cwd(), env = process.env, home = homedir(), system = DEFAULT_SYSTEM, replace = false, log = console.log,

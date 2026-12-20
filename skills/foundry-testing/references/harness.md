@@ -41,6 +41,7 @@ npm run test:e2e                           # boot Foundry if needed, run the spe
 npx playwright test --ui                   # Playwright UI mode
 npx playwright show-report test/e2e-report # the last HTML report
 TEST_WORLD=my-world npx foundry-test start # just boot the test Foundry, for poking at it
+npx foundry-test open                      # boot it on a free port and open the join page, to share with an agent (pairing.md)
 ```
 
 Environment: `TEST_FOUNDRY_PORT` (30005), `TEST_WORLD` (`foundry-test`), `TEST_SYSTEM` (any),

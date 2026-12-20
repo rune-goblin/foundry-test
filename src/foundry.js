@@ -66,7 +66,34 @@ async function submitJoin(page, user, password = '') {
   return user;
 }
 
+const ASSISTANT = 3;
 const GAMEMASTER = 4;
+
+export const ASSISTANT_NAME = 'Assistant';
+
+/** The world's Assistant GM: the user an agent joins as beside a person who holds the Gamemaster. */
+export const findAssistant = (users) => users.find((u) => u.role === ASSISTANT) ?? null;
+
+/**
+ * Join as the world's Assistant GM. Foundry routes work for "the active GM" to the highest role
+ * online, so the Gamemaster's client keeps it while both are in the world.
+ */
+export async function joinAsAssistant(page) {
+  const { world, users } = await readJoinScreen(page);
+  const assistant = findAssistant(users);
+  if (!assistant) throw new Error(`World "${world}" has no Assistant GM user. Run: npx foundry-test open, which adds one.`);
+  return submitJoin(page, assistant);
+}
+
+/** From a Gamemaster's page: add the Player and the Assistant GM the world lacks. */
+export async function addMissingUsers(page, assistantName = ASSISTANT_NAME) {
+  await page.evaluate(async (name) => {
+    const { game, CONST, User } = window;
+    const has = (role) => game.users.some((u) => u.role === role);
+    if (!has(CONST.USER_ROLES.PLAYER)) await User.create({ name: 'Player', role: CONST.USER_ROLES.PLAYER });
+    if (!has(CONST.USER_ROLES.ASSISTANT)) await User.create({ name, role: CONST.USER_ROLES.ASSISTANT });
+  }, assistantName);
+}
 
 /** Join as the world's first Gamemaster. The test world's users have no passwords. */
 export async function joinAsFirstGm(page) {
