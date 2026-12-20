@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { createWorld } from '../src/create-world.js';
+import { guide, guideReport, record } from '../src/guide.js';
 import { openFoundry } from '../src/open.js';
 import { setupTestData } from '../src/setup.js';
 import { startFoundry } from '../src/start.js';
@@ -10,6 +11,14 @@ const USAGE = `Usage: foundry-test <command>
   start                   Run setup, then boot Foundry headless on it with TEST_WORLD
   open [--no-browser]     Boot Foundry on a free port for you and an agent to share: you join as
                           Gamemaster, the agent as the Assistant GM
+  guide <macro> [--port <n>] [--no-browser]
+                          Build a guided test's scene from its macro and make it the active scene:
+                          the checks panel walks you through it. Boots a test Foundry as open does,
+                          or uses the one at --port
+  guide --report [--port <n>]
+                          Print every guided test's answers, notes and state as JSON
+  record <macro> [--out <file>] [--hold <s>] [--port <n>]
+                          Film a guided test from start to finish as an MP4 with a chapter per check
   create-world [--system <id>] [--replace]
                           Build a shared test world in a scratch Foundry and copy it into your
                           Data folder: worldbuilding (default) builds foundry-test, pf2e builds
@@ -19,6 +28,20 @@ Environment: TEST_FOUNDRY_PORT (30005), TEST_WORLD (foundry-test), TEST_SYSTEM (
 FOUNDRY_DATA, FOUNDRY_APP, FOUNDRY_VERSION (14), TEST_FOUNDRY_SKIP_SETUP=1 (start only).`;
 
 const [command, ...args] = process.argv.slice(2);
+
+const number = (name) => {
+  const raw = option(name);
+  if (raw === undefined) return undefined;
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value <= 0) throw new Error(`--${name} needs a positive number, got "${raw}"`);
+  return value;
+};
+
+const macroArg = () => {
+  const macro = args[0];
+  if (!macro || macro.startsWith('--')) throw new Error(`${command} needs the path of a check macro, such as test/scenes/my-check-macro.js`);
+  return macro;
+};
 
 function option(name) {
   const at = args.indexOf(`--${name}`);
@@ -37,6 +60,16 @@ try {
     await createWorld({ system: option('system'), replace: args.includes('--replace') });
   } else if (command === 'open') {
     process.exitCode = await openFoundry({ browser: !args.includes('--no-browser') });
+  } else if (command === 'guide' && args.includes('--report')) {
+    console.log(JSON.stringify(await guideReport({ port: number('port') }), null, 2));
+  } else if (command === 'guide') {
+    process.exitCode = await guide({ macro: macroArg(), port: number('port'), browser: !args.includes('--no-browser') });
+  } else if (command === 'record') {
+    const macro = macroArg();
+    const out = option('out') ?? `${macro.replace(/\.[^./]+$/, '').replace(/-macro$/, '')}.mp4`;
+    const { video, errors } = await record({ macro, out, port: number('port'), hold: number('hold') });
+    console.log(`\n🎞️  ${video}`);
+    if (errors.length) console.log(`⚠️  ${errors.length} browser error(s) while filming:\n${errors.map((e) => `   ${e}`).join('\n')}`);
   } else if (command === 'start') {
     process.exitCode = await startFoundry();
   } else {

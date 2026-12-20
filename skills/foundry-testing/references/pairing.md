@@ -30,9 +30,13 @@ report, and the fix is `game.user.isActiveGM`.
 
 ## Browser
 
-Join through the Chrome browser tools, in a tab of your own. A headless Playwright Chromium has
-no GPU: it can read state and click, but its frames are no evidence of how something renders.
-Ask before opening the browser unless the user has already asked you to join.
+Join through the Chrome browser tools, in a tab of your own. Ask before opening the browser unless
+the user has already asked you to join.
+
+A headless Playwright Chromium draws WebGL in software by default (SwiftShader): its frames are slow
+and no evidence of how something renders. Launched with `--use-angle=metal --enable-gpu
+--ignore-gpu-blocklist` on macOS it draws on the GPU, and its frames match the desktop app's.
+`launchBrowser()` in `src/guided.js` does that, and `foundry-test record` films with it.
 
 Joining through Playwright is right for set-up work with nothing to look at:
 

@@ -14,7 +14,7 @@ function openBrowser(url, log) {
   });
 }
 
-async function waitForServer(base, alive, timeout = 120_000) {
+export async function waitForServer(base, alive, timeout = 120_000) {
   const until = Date.now() + timeout;
   while (Date.now() < until) {
     if (!alive()) throw new Error('Foundry exited before it answered. Its output is above.');
@@ -46,9 +46,10 @@ export async function ensureAssistant(base, log = console.log) {
 
 /**
  * Boot the test Foundry on a free port for a person and an agent to share: the person joins as
- * Gamemaster, the agent as the Assistant GM. Resolves with Foundry's exit code.
+ * Gamemaster, the agent as the Assistant GM. `prepare(base)` runs once the world is up, before the
+ * join page opens. Resolves with Foundry's exit code.
  */
-export async function openFoundry({ root = process.cwd(), env = process.env, browser = true, log = console.log } = {}) {
+export async function openFoundry({ root = process.cwd(), env = process.env, browser = true, prepare, log = console.log } = {}) {
   const port = await freePort(foundryPort(env));
   const { child, world, exited } = spawnFoundry({ root, env: { ...env, TEST_FOUNDRY_PORT: String(port) }, log });
   const base = `http://localhost:${port}`;
@@ -56,6 +57,7 @@ export async function openFoundry({ root = process.cwd(), env = process.env, bro
     await waitForServer(base, () => child.exitCode === null && child.signalCode === null);
     await waitForActiveWorld(base);
     const users = await ensureAssistant(base, log);
+    if (prepare) await prepare(base);
     log(`\n✨ World "${world}" is open at ${base}/join`);
     log(`   Users (no passwords): ${users.map((u) => u.name).join(', ')}`);
     log(`   You join as Gamemaster; an agent joins as ${ASSISTANT_NAME}. Ctrl-C stops Foundry.`);

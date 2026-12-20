@@ -1,0 +1,33 @@
+{
+  "GUIDED_TEST": {
+    "Title": "Guided test",
+    "State": "Versions, features and settings",
+    "Refresh": "Refresh",
+    "Show": "Set the scene up for this check",
+    "Previous": "Previous",
+    "Next": "Next",
+    "Reset": "Reset scene",
+    "ShowFailed": "Guided test: the scene could not be set up.",
+    "Pass": "✓ Looks as described",
+    "Fail": "✗ Looks different",
+    "Did": "What the panel just did",
+    "You": "What you do",
+    "Check": "Check",
+    "Busy": "Setting the scene up…",
+    "Unanswered": "No answer yet",
+    "Count": "{done} of {total} answered",
+    "CountFailed": "{done} of {total} answered, {failed} different",
+    "Choose": "Choose a check",
+    "Expect": "What you should see",
+    "Again": "Run again",
+    "Start": "Start the first check",
+    "IntroTitle": "Running these checks",
+    "Intro1": "Start, or open the list at the top and press any check. The panel moves the view there and sets up the doors, lights and settings itself: you switch nothing.",
+    "Intro2": "Compare the scene with “What you should see”.",
+    "Intro3": "Answer with one of the two buttons. The next check then sets itself up.",
+    "Reloading": "Guided test: this check switches a setting that needs a reload, so the page reloads and the check carries on.",
+    "Notes": "Notes on anything that differs",
+    "Copy": "Copy report",
+    "Copied": "Guided test: report copied."
+  }
+}

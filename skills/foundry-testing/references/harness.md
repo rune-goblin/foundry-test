@@ -27,6 +27,9 @@ folder: `FOUNDRY_DATA`, else `.dev-paths.json`'s `foundryData`, else the usual i
   `packs` cloned and `.git` and `test` left out. Edits in the repo are live after a reload. Any
   other module that the real modules folder links to a repo gets the same treatment, and a module
   folder whose `packs` links into a repo gets that one entry cloned.
+- foundry-test's own Guided Test module (`module/` in this package, id `guided-test`) is linked in
+  beside it. Global setup, `guide` and `record` turn it on in the world. It shows the checks panel
+  for a guided test's scene (the `guided-test` skill).
 - The world is cloned once and then kept, with whatever global setup and the specs left in it.
   `npx foundry-test setup --reset-world` re-clones it.
 
@@ -42,6 +45,9 @@ npx playwright test --ui                   # Playwright UI mode
 npx playwright show-report test/e2e-report # the last HTML report
 TEST_WORLD=my-world npx foundry-test start # just boot the test Foundry, for poking at it
 npx foundry-test open                      # boot it on a free port and open the join page, to share with an agent (pairing.md)
+npx foundry-test guide <macro>             # as open, with a guided test's scene built and active (the guided-test skill)
+npx foundry-test guide --report --port <n> # the guided tests' answers and notes, as JSON
+npx foundry-test record <macro>            # film a guided test start to finish, as MP4 with a chapter per check
 ```
 
 Environment: `TEST_FOUNDRY_PORT` (30005), `TEST_WORLD` (`foundry-test`), `TEST_SYSTEM` (any),

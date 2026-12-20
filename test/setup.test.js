@@ -4,6 +4,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { GUIDED_TEST_DIR } from '../src/guided.js';
 import { setupTestData } from '../src/setup.js';
 
 function write(path, text = '') {
@@ -62,6 +63,13 @@ describe('setupTestData', () => {
     expect(existsSync(join(mod, 'packs', 'items', 'CURRENT'))).toBe(true);
     expect(existsSync(join(mod, '.git'))).toBe(false);
     expect(existsSync(join(mod, 'test'))).toBe(false);
+  });
+
+  it('links the guided-test module beside the module under test', () => {
+    const { testData } = run();
+    const mod = join(testData, 'Data', 'modules', 'guided-test');
+    expect(readlinkSync(join(mod, 'module.json'))).toBe(join(GUIDED_TEST_DIR, 'module.json'));
+    expect(readlinkSync(join(mod, 'scripts'))).toBe(join(GUIDED_TEST_DIR, 'scripts'));
   });
 
   it('leaves out links at the top of the repo, which lead outside it', () => {

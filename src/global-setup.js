@@ -1,11 +1,12 @@
 import { chromium } from '@playwright/test';
 import { moduleId as readModuleId, testSystem, testWorld } from './env.js';
-import { joinAsFirstGm, waitForActiveWorld, waitForGameReady } from './foundry.js';
+import { ensureModulesActive, joinAsFirstGm, waitForActiveWorld } from './foundry.js';
+import { GUIDED_TEST_ID } from './guided.js';
 
 /**
- * Join the launched world as GM and make sure the module is enabled before any spec runs.
- * Module activation is a per-world setting, so on first run this flips core.moduleConfiguration
- * and reloads, as Manage Modules does. The change persists in the cloned world.
+ * Join the launched world as GM and make sure the module, and guided-test beside it, are enabled
+ * before any spec runs. Module activation is a per-world setting, so on first run this flips
+ * core.moduleConfiguration and reloads, as Manage Modules does. The change persists in the cloned world.
  */
 export default async function globalSetup(config) {
   const baseURL = config.projects[0]?.use?.baseURL;
@@ -17,7 +18,6 @@ export default async function globalSetup(config) {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 } });
-    const isActive = () => page.evaluate((moduleId) => !!window.game?.modules?.get(moduleId)?.active, id);
 
     // reuseExistingServer means a stray Foundry on the port gets reused: fail rather than test it.
     const found = await waitForActiveWorld(baseURL);
@@ -34,22 +34,8 @@ export default async function globalSetup(config) {
     await joinAsFirstGm(page);
     const build = await page.evaluate(() => window.game.release.build);
 
-    if (!(await isActive())) {
-      console.log(`[e2e] ${id} is not enabled in "${found.world}"; enabling it and reloading`);
-      await page.evaluate(async (moduleId) => {
-        const settings = window.game.settings;
-        const current = settings.get('core', 'moduleConfiguration');
-        await settings.set('core', 'moduleConfiguration', { ...current, [moduleId]: true });
-      }, id);
-      await page.reload();
-      await waitForGameReady(page);
-      if (!(await isActive())) {
-        throw new Error(
-          `${id} is still inactive after enabling it in core.moduleConfiguration. ` +
-            `Open the test world once, enable the module in Manage Modules, and re-run.`,
-        );
-      }
-    }
+    const turnedOn = await ensureModulesActive(page, [id, GUIDED_TEST_ID]);
+    if (turnedOn.length) console.log(`[e2e] turned on ${turnedOn.join(', ')} in "${found.world}"`);
 
     const version = await page.evaluate((moduleId) => window.game.modules.get(moduleId).version, id);
     console.log(

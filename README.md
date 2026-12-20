@@ -38,7 +38,10 @@ Build the shared test world once per machine with `npx foundry-test create-world
 - `foundry-test setup [--reset-world]` and `foundry-test start`: build the test data path, and boot Foundry on it.
 - `foundry-test create-world [--system <id>] [--replace]`: build a shared world in a scratch Foundry and copy it into your Data folder, with a Gamemaster, a Player and an Assistant GM with no passwords and the preset's modules on. `worldbuilding` (the default) builds `foundry-test` with Simple Worldbuilding, libWrapper, Wall Profile, Penumbra, Slow Doors and Wall Murals; `pf2e` builds `pf2e-test` with PF2e and libWrapper.
 - `foundry-test open [--no-browser]`: boot the test Foundry on a free port and open its join page, for you and an agent to look at the same world. You join as Gamemaster, the agent as Assistant.
-- Helpers: `joinWorld`, `joinAsFirstGm`, `joinAsFirstPlayer`, `joinAsAssistant`, `waitForActiveWorld`, `waitForGameReady`, `waitForModuleActive`, `hideNotifications`, `readManifest`, `moduleId`.
+- `foundry-test guide <macro> [--port <n>] [--no-browser]`: a guided test. Boots the test Foundry as `open` does (or uses the one at `--port`), runs a check macro that builds a scene, and makes that scene the active one; the Guided Test module's checks panel walks you through its checks and records your answers. `guide --report [--port <n>]` prints them as JSON.
+- `foundry-test record <macro> [--out <file>] [--hold <s>] [--port <n>]`: films a guided test from start to finish in a GPU-backed headless Chromium, as an MP4 with a chapter per check (ffmpeg needed; WebM without).
+- The Guided Test module (`module/`, id `guided-test`) is linked into every test data path and turned on by global setup, `guide` and `record`. A scene with `flags["guided-test"].checks` opens its checks panel for a GM. The `guided-test` skill describes the flag and how to write a check macro.
+- Helpers: `ensureModulesActive`, `buildScene`, `readReports`, `joinWorld`, `joinAsFirstGm`, `joinAsFirstPlayer`, `joinAsAssistant`, `waitForActiveWorld`, `waitForGameReady`, `waitForModuleActive`, `hideNotifications`, `readManifest`, `moduleId`.
 
 The module id comes from `module.json`. `TEST_FOUNDRY_PORT` (30005), `TEST_WORLD` (`foundry-test`) and `TEST_SYSTEM` (any) choose the port, world and system; `FOUNDRY_DATA` and `FOUNDRY_APP` find your Foundry when it isn't in the usual place. `skills/foundry-testing/references/harness.md` has the details and the failures to expect.
 
@@ -46,10 +49,11 @@ The package is plain JavaScript with `.d.ts` types, because Node does not strip 
 
 ## Plugin
 
-The repo is its own marketplace, `foundry-test`, holding one plugin, `foundry`, with three skills:
+The repo is its own marketplace, `foundry-test`, holding one plugin, `foundry`, with four skills:
 
 - `foundry-module`: v14 APIs and the no-v1 rules; its TypeScript, Svelte and Vite rules apply only to template-built modules.
 - `foundry-testing`: the test tiers, the harness, the e2e conventions.
+- `guided-test`: check scenes for a person to work through, and how to run, film and read them.
 - `foundry-pf2e`: an add-on for PF2e modules.
 
 A module enables it for everyone who opens the repo in Claude Code through `.claude/settings.json`:

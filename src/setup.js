@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { foundryPort, moduleId, testWorld } from './env.js';
+import { GUIDED_TEST_DIR, GUIDED_TEST_ID } from './guided.js';
 
 export function testDataPath(root = process.cwd()) {
   return join(root, 'test', 'foundry-data');
@@ -231,6 +232,10 @@ export function setupTestData({
   const modulesDir = join(dataDir, 'modules');
   linkModule(root, join(modulesDir, id), log);
   log(`🔗 ${id} (module under test) linked from ${root}`);
+  if (id !== GUIDED_TEST_ID) {
+    linkModule(GUIDED_TEST_DIR, join(modulesDir, GUIDED_TEST_ID), log);
+    log(`🔗 ${GUIDED_TEST_ID} (the checks panel for guided tests) linked from ${GUIDED_TEST_DIR}`);
+  }
 
   // Not refreshed: the world keeps the module-enabled setting global setup writes.
   const worldsDir = join(dataDir, 'worlds');

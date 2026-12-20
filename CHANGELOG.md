@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+- **Guided tests.** The package carries a Foundry module, Guided Test (`module/`, id `guided-test`): a scene with `flags["guided-test"].checks` opens a checks panel for the GM that walks through its checks, sets the scene up for each from data (settings, documents marked with `flags["guided-test"].id`, doors, the view, a viewing token, sheets) and records the answers and notes. The panel has no close button while its scene is on view; Escape folds it to its title bar. It moved here from Penumbra, where setting keys named no module and the state report was Penumbra's own; a scene now lists the modules, settings and API calls its report reads.
+- `setup` links Guided Test into every test data path, and global setup turns it on beside the module under test (`ensureModulesActive`).
+- `foundry-test guide <macro>` boots the test Foundry as `open` does, or uses `--port`, and builds a guided test's scene from its macro as the active scene. `guide --report` prints every guided test's answers, notes and state. A macro that switches on a setting needing a reload answers `{ reload: true }` and runs again after it; one that builds no scene has its notifications quoted in the error.
+- `foundry-test record <macro>` films a guided test from start to finish in a GPU-backed headless Chromium (Metal on macOS) and writes an MP4 with a chapter per check. A check's `hold` sets how long it is filmed.
+- The `guided-test` skill: when to make a guided test, the scene flag and its actions, what makes a check readable, and checking a recording before handing it over.
+- `pairing.md`: a headless Chromium draws on the GPU when launched with the ANGLE Metal switches; without them its frames come from SwiftShader.
+
 ## 0.4.0
 - `foundry-test open [--no-browser]` boots the test Foundry on the first free port from `TEST_FOUNDRY_PORT`, waits for the world, prints the join URL and opens it in your browser. It is for a person and an agent looking at the same world: you join as Gamemaster, the agent as the Assistant GM.
 - `create-world` adds a third user, `Assistant`, with the Assistant GM role and no password. `open` adds it to a world built before 0.4.0, in the test copy only.

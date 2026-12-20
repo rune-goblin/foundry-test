@@ -76,6 +76,9 @@ When the user wants to look at something in Foundry with you, or a check needs r
 run `npx foundry-test open` and join beside them as the Assistant GM. Read `references/pairing.md`
 first: it covers the roles, the browser to use, and what to leave as you found it.
 
+When the checks are a list for the user to work through, make a guided test instead: a check scene
+whose panel sets each check up and records the answers. The `guided-test` skill covers it.
+
 ## The test world
 
 `create-world` builds one shared world per system, each with a Gamemaster, a Player and an Assistant GM

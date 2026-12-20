@@ -61,3 +61,19 @@ export declare function testWorld(env?: Record<string, string | undefined>): str
 export declare function testSystem(env?: Record<string, string | undefined>): string | null;
 export declare function readManifest(root?: string): ModuleManifest;
 export declare function moduleId(root?: string): string;
+
+/** Turn on modules that are off in the world and reload, from a GM's page. Answers the ids it turned on. */
+export declare function ensureModulesActive(page: Page, ids: string[]): Promise<string[]>;
+
+/** The id of the Foundry module that carries the checks panel for guided tests. */
+export declare const GUIDED_TEST_ID: 'guided-test';
+/** Run a check-scene macro on a GM's page and make its scene the active one. */
+export declare function buildScene(page: Page, macroPath: string): Promise<{ scene: string; [key: string]: unknown }>;
+export interface GuidedTestReport {
+  scene: string;
+  state: { foundry: string; system: string; modules: Record<string, string>; settings: Record<string, unknown>; calls: Record<string, unknown> };
+  checks: { label: string; group: string; title: string; result: 'pass' | 'fail' | 'unchecked' }[];
+  notes: string;
+}
+/** Every guided-test scene's report, read from a GM's page. */
+export declare function readReports(page: Page): Promise<GuidedTestReport[]>;

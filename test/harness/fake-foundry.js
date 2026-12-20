@@ -7,7 +7,7 @@ const users = [
   { id: 'pl0001', name: 'Player 1', role: 1 },
   { id: 'pl0002', name: 'Player 2', role: 1 },
 ];
-let active = false;
+const active = { 'demo-module': false, 'guided-test': false };
 
 const page = (script) => `<!doctype html><html><body><script>${script}</script></body></html>`;
 const world = `{ id: 'foundry-test' }`;
@@ -25,7 +25,7 @@ const game = () => page(`
   const user = new URLSearchParams(location.search).get('user');
   window.game = {
     ready: true, view: 'game', world: ${world}, system: { id: 'worldbuilding' }, release: { build: 371 }, userId: user,
-    modules: new Map([['demo-module', { active: ${active}, version: '1.2.3' }]]),
+    modules: new Map([['demo-module', { active: ${active['demo-module']}, version: '1.2.3' }], ['guided-test', { active: ${active['guided-test']}, version: '0.5.0' }]]),
     settings: {
       get: () => ({}),
       set: async (scope, key, value) => { await fetch('/enable', { method: 'POST', body: JSON.stringify(value) }); },
@@ -43,7 +43,8 @@ createServer((req, res) => {
     let body = '';
     req.on('data', (c) => (body += c));
     req.on('end', () => {
-      active = JSON.parse(body)['demo-module'] === true;
+      const enabled = JSON.parse(body);
+      for (const id of Object.keys(active)) active[id] = enabled[id] === true;
       res.end('ok');
     });
     return;

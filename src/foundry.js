@@ -9,6 +9,29 @@ export async function waitForModuleActive(page, id) {
 }
 
 /**
+ * Turn on the modules that are off in the world, as Manage Modules does, and reload. Answers the
+ * ids it turned on. A GM's page: module activation is the world setting core.moduleConfiguration.
+ */
+export async function ensureModulesActive(page, ids) {
+  const off = await page.evaluate((list) => list.filter((id) => !window.game.modules.get(id)?.active), ids);
+  if (!off.length) return off;
+  const missing = await page.evaluate((list) => list.filter((id) => !window.game.modules.get(id)), off);
+  if (missing.length) throw new Error(`Not installed in the test data path: ${missing.join(', ')}. Run: npx foundry-test setup`);
+  await page.evaluate(async (list) => {
+    const settings = window.game.settings;
+    const current = settings.get('core', 'moduleConfiguration');
+    await settings.set('core', 'moduleConfiguration', { ...current, ...Object.fromEntries(list.map((id) => [id, true])) });
+  }, off);
+  await page.reload();
+  await waitForGameReady(page);
+  const still = await page.evaluate((list) => list.filter((id) => !window.game.modules.get(id)?.active), off);
+  if (still.length) {
+    throw new Error(`${still.join(', ')} still inactive after enabling in core.moduleConfiguration. Open the test world once, enable it in Manage Modules, and re-run.`);
+  }
+  return off;
+}
+
+/**
  * Wait until Foundry reports a world active and ready, and return its /api/status. /join answers
  * while a launch is still loading, before the screen lists any users.
  */
