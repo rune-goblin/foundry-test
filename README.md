@@ -73,6 +73,14 @@ claude plugin install foundry@foundry-test
 
 The repo is private: anyone installing the harness or the plugin needs read access.
 
+## Open work
+
+- mothership-decagone and mothership-rpg still carry their own copy of the harness. They move to this package once their unfinished work lands.
+- `create-world --system` has no Mothership preset. It builds `foundry-test` (Simple Worldbuilding) and `pf2e-test` (PF2e).
+- The generic and PF2e templates pin 0.2.1. Every migrated module is on 0.3.0.
+
+e2e runs locally, before a release is pushed. CI runs the unit tests and starts no Foundry.
+
 ## Releasing
 
 Run `npm test` and `npm run check`, add the version to `CHANGELOG.md` and `package.json`, commit, and tag it (`git tag 0.1.1 && git push origin main 0.1.1`). Modules move to a new tag by editing their devDependency.
