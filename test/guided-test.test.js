@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { GUIDED_TEST_DIR, GUIDED_TEST_ID, chapterFile } from '../src/guided.js';
-import { FLAG, splitKey, stateRows, stepLabel, tally } from '../module/scripts/steps.js';
+import { FLAG, shown, splitKey, stateRows, stepLabel, tally } from '../module/scripts/steps.js';
 
 const steps = [{ group: 'Doors' }, { group: 'Doors' }, { group: 'Lights' }, { group: 'Doors' }, { group: 'Lights' }];
 
@@ -42,4 +42,10 @@ describe('chapterFile', () => {
       '',
     ]);
   });
+});
+
+describe('shown', () => {
+  it('keeps text as it is', () => expect(shown('Counting from now.')).toBe('Counting from now.'));
+  it('indents anything else as JSON', () => expect(shown({ a: [1] })).toBe('{\n  "a": [\n    1\n  ]\n}'));
+  it('names a value JSON leaves out', () => expect(shown(undefined)).toBe('undefined'));
 });

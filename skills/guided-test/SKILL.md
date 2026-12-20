@@ -36,12 +36,16 @@ needs ffmpeg for MP4 with chapters (WebM without). Each check is held for its `h
 await scene.update({ "flags.guided-test.checks": {
   title: "My module – step 4 check",
   baseline: [actions],               // run before every check, so the order of clicks never matters
-  steps: [{ group, title, did, text, you, setup: [actions], hold }],
+  steps: [{ group, title, did, text, you, setup: [actions], run: [{ label, js }], hold }],
   report: { modules: ["my-module"], settings: ["my-module.feature.enabled"], calls: ["my-module:status"] }
 } });
 return { scene: scene.id };          // the macro's value: foundry-test reads the id
 ```
 
+- `run`: buttons for anything the person would otherwise type into the console or chat,
+  `[{ label, js }]`. `js` is the body of an async function, run as a macro runs; its return value (or the error it
+  throws) shows under the button and goes in the report as the check's `outputs`. Never ask the person to type a
+  line or paste output: give them a button.
 - `group` names a station; the panel labels checks 1a, 1b, 2a by group and place.
 - `did`: what the panel just did, in the past tense. `text`: what the person should see, concrete enough to judge
   ("the south half of the room is dark"), with the failure stated when it is not obvious. `you`: what they do, or

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1
+- The guided-test panel's text can be selected.
+- A check's `run` commands (`[{ label, js }]`) become buttons in the panel. Each runs its code as a macro would; what it returns, or the error it throws, shows under the button and goes in the report as the check's `outputs`. Checks no longer ask anyone to type into the console.
+
 ## 0.5.0
 - **Guided tests.** The package carries a Foundry module, Guided Test (`module/`, id `guided-test`): a scene with `flags["guided-test"].checks` opens a checks panel for the GM that walks through its checks, sets the scene up for each from data (settings, documents marked with `flags["guided-test"].id`, doors, the view, a viewing token, sheets) and records the answers and notes. The panel has no close button while its scene is on view; Escape folds it to its title bar. It moved here from Penumbra, where setting keys named no module and the state report was Penumbra's own; a scene now lists the modules, settings and API calls its report reads.
 - `setup` links Guided Test into every test data path, and global setup turns it on beside the module under test (`ensureModulesActive`).

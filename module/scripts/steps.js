@@ -28,3 +28,6 @@ export function stateRows({ calls, ...state }) {
     ? Object.entries(value).map(([inner, v]) => [inner, text(v)])
     : [[key, text(value)]]));
 }
+
+/** A command's value as the panel shows it: text as it is, anything else as indented JSON. */
+export const shown = value => (typeof value === "string" ? value : JSON.stringify(value, null, 2) ?? String(value));

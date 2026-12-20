@@ -1,4 +1,4 @@
-import { FLAG, splitKey, stateRows, stepLabel, tally } from "./steps.js";
+import { FLAG, shown, splitKey, stateRows, stepLabel, tally } from "./steps.js";
 
 const L = key => game.i18n.localize(`GUIDED_TEST.${key}`);
 
@@ -54,7 +54,10 @@ export function checkReport(scene) {
   return {
     scene: scene.name,
     state: checkState(checks),
-    checks: checks.steps.map((step, i) => ({ label: stepLabel(checks.steps, i), group: step.group, title: step.title, result: results[i] ?? "unchecked" })),
+    checks: checks.steps.map((step, i) => ({
+      label: stepLabel(checks.steps, i), group: step.group, title: step.title, result: results[i] ?? "unchecked",
+      ...(checks.outputs?.[i] ? { outputs: checks.outputs[i] } : {}),
+    })),
     notes: checks.notes ?? "",
   };
 }
@@ -154,6 +157,33 @@ function introCard(app) {
   ]);
 }
 
+const AsyncFunction = (async () => {}).constructor;
+
+/** Runs a step's command as a macro would and keeps what it returned (or threw) on the scene, under the check. */
+async function runCommand(scene, at, index, command) {
+  let output;
+  try { output = shown(await new AsyncFunction(command.js)()); }
+  catch (err) {
+    console.error(`${FLAG} | "${command.label}" failed`, err);
+    output = `Error: ${err.message}`;
+  }
+  await scene.update({ [`flags.${FLAG}.checks.outputs.${at}.${index}`]: { label: command.label, output } });
+}
+
+function commands(app, checks, step) {
+  const { scene, at } = app;
+  return (step.run ?? []).map((command, i) => {
+    const kept = checks.outputs?.[at]?.[i];
+    const run = el("button", { type: "button", className: "gt-run", textContent: command.label });
+    run.addEventListener("click", () => runCommand(scene, at, i, command));
+    return el("div", { className: "gt-command" }, [
+      run,
+      el("code", { className: "gt-code", textContent: command.js }),
+      ...(kept ? [el("pre", { className: "gt-output", textContent: kept.output })] : []),
+    ]);
+  });
+}
+
 function currentCard(app, checks) {
   const { scene, at } = app;
   if (at === null) return introCard(app);
@@ -176,6 +206,7 @@ function currentCard(app, checks) {
     el("div", { className: "gt-label", textContent: L("Expect") }),
     el("p", { textContent: step.text }),
     ...(step.you ? [el("div", { className: "gt-label", textContent: L("You") }), el("p", { textContent: step.you })] : []),
+    ...commands(app, checks, step),
     el("div", { className: "gt-verdicts" }, [verdict("pass", "Pass"), verdict("fail", "Fail")]),
     button("Again", () => app.show(at), { className: "gt-again" }),
   ]);

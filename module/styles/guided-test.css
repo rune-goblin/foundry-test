@@ -38,6 +38,13 @@
 .gt-go { border-color: var(--gt-now); margin-top: 0.8rem; align-self: flex-start; padding: 0 1.2rem; }
 .gt-again { align-self: flex-start; padding: 0 1rem; }
 .gt-nav { display: flex; gap: 0.4rem; }
+.gt-main { user-select: text; }
+.gt-main button { user-select: none; }
+.gt-command { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.6rem; }
+.gt-run { align-self: flex-start; padding: 0 1rem; border-color: var(--gt-now); }
+.gt-code, .gt-output { font-family: var(--font-mono, monospace); font-size: var(--font-size-12, 12px); white-space: pre-wrap; word-break: break-word; }
+.gt-code { opacity: 0.7; }
+.gt-output { margin: 0; max-height: 14rem; overflow: auto; padding: 0.5rem 0.6rem; border-radius: 6px; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.12); }
 .gt-nav button { flex: 1; }
 .gt-busy { padding: 0.5rem 0.7rem; border-radius: 6px; background: rgba(232, 176, 74, 0.18); border: 1px solid var(--gt-now); font-size: var(--font-size-14, 14px); }
 .gt-report { display: flex; flex-direction: column; gap: 0.5rem; padding-top: 0.9rem; border-top: 1px solid rgba(255, 255, 255, 0.1); }
