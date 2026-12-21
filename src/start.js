@@ -1,7 +1,8 @@
 import { existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
-import { foundryPort, testWorld } from './env.js';
+import { foundryPort, idleMinutes, testWorld } from './env.js';
+import { assertNoInstance, clearInstance, quitWhenIdle, recordInstance } from './instance.js';
 import { setupTestData, testDataPath } from './setup.js';
 
 export function findFoundryApp(env = process.env) {
@@ -26,9 +27,15 @@ export function foundryArgs({ testData, port, world }) {
   return [`--dataPath=${testData}`, `--port=${port}`, '--noupnp', `--world=${world}`];
 }
 
-/** Boot a headless Foundry on the test data path, auto-launching TEST_WORLD: its process, port, world and exit code. */
-export function spawnFoundry({ root = process.cwd(), env = process.env, log = console.log } = {}) {
+/**
+ * Boot a headless Foundry on the test data path, auto-launching TEST_WORLD: its process, port, world and exit code.
+ * It is recorded in the data path while it runs (`foundry-test status`, `stop`), and quits once nobody has been
+ * in the world for TEST_FOUNDRY_IDLE_MINUTES.
+ */
+export function spawnFoundry({ root = process.cwd(), env = process.env, log = console.log, command = 'start' } = {}) {
   const testData = testDataPath(root);
+  assertNoInstance(root);
+  const idle = idleMinutes(env);
   if (env.TEST_FOUNDRY_SKIP_SETUP === '1') {
     if (!existsSync(join(testData, 'Config', 'options.json'))) {
       throw new Error(`Test data not set up at ${testData}. Run: npx foundry-test setup`);
@@ -48,10 +55,16 @@ export function spawnFoundry({ root = process.cwd(), env = process.env, log = co
   });
   const forward = (signal) => child.kill(signal);
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, forward);
+  recordInstance(root, { pid: child.pid, port, world, command });
+  const stopWatching = quitWhenIdle({ base: `http://127.0.0.1:${port}`, minutes: idle, quit: () => child.kill('SIGINT'), log });
 
   const exited = new Promise((resolve, reject) => {
     child.on('error', reject);
-    child.on('exit', (code, signal) => resolve(code ?? (signal ? 1 : 0)));
+    child.on('exit', (code, signal) => {
+      stopWatching();
+      clearInstance(root, child.pid);
+      resolve(code ?? (signal ? 1 : 0));
+    });
   });
   return { child, port, world, exited };
 }

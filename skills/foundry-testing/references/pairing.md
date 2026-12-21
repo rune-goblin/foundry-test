@@ -7,7 +7,7 @@ user describes but you can't reproduce from tests, and for trying a UI together.
 ## Start
 
 ```bash
-npx foundry-test open        # run it in the background; it stays up until stopped
+npx foundry-test open        # run it in the background
 ```
 
 It builds the test data path, boots Foundry on the first free port from `TEST_FOUNDRY_PORT`
@@ -63,5 +63,14 @@ await joinAsAssistant(page);
 
 ## Stop
 
-Stop the `open` process you started, by its task or process id, when the user is done. Leave any
-other Foundry on the machine alone.
+Every Foundry you start is yours to stop. Run `npx foundry-test stop` in the same repo when the
+check is done, before you report back: it stops the test Foundry on that repo's data path, however
+it was started. `npx foundry-test status` says whether one runs, on which port, since when, and
+how many users are in it.
+
+A test Foundry locks its data path, so one left running blocks `npx playwright test` and every
+later `start`, `open` and `guide` in that repo. Those now refuse to boot a second one and name the
+first. If the one named is from another session, ask the user before you stop it.
+
+As a backstop, a test Foundry quits once nobody has been in its world for 30 minutes
+(`TEST_FOUNDRY_IDLE_MINUTES`; 0 keeps it up). Leave any Foundry on another data path alone.

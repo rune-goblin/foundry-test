@@ -54,6 +54,17 @@ export declare function waitForActiveWorld(baseURL: string, options?: { timeout?
 export declare function waitForModuleActive(page: Page, moduleId: string): Promise<void>;
 export declare function hideNotifications(page: Page): Promise<void>;
 
+export interface TestFoundryInstance {
+  pid: number;
+  port: number;
+  world: string;
+  startedAt: string;
+  command: string;
+}
+export declare function readInstance(root?: string): TestFoundryInstance | null;
+export declare function stopInstance(root?: string, options?: { timeout?: number }): Promise<TestFoundryInstance | null>;
+export declare const DEFAULT_IDLE_MINUTES: number;
+export declare function idleMinutes(env?: Record<string, string | undefined>): number;
 export declare const DEFAULT_PORT: number;
 export declare const DEFAULT_WORLD: string;
 export declare function foundryPort(env?: Record<string, string | undefined>): number;

@@ -14,6 +14,17 @@ export function foundryPort(env = process.env) {
   return port;
 }
 
+export const DEFAULT_IDLE_MINUTES = 30;
+
+/** Minutes a test Foundry may stand empty before it quits; 0 keeps it up. */
+export function idleMinutes(env = process.env) {
+  const raw = env.TEST_FOUNDRY_IDLE_MINUTES;
+  if (raw === undefined || raw === '') return DEFAULT_IDLE_MINUTES;
+  const minutes = Number(raw);
+  if (!Number.isFinite(minutes) || minutes < 0) throw new Error(`TEST_FOUNDRY_IDLE_MINUTES must be a number of minutes, 0 or more, got "${raw}"`);
+  return minutes;
+}
+
 export function testWorld(env = process.env) {
   return env.TEST_WORLD || DEFAULT_WORLD;
 }

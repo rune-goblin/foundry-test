@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+- **A test Foundry is recorded while it runs, and stopped by name.** `start`, `open`, `guide` and `record` write `test/foundry-data/foundry-test-instance.json` (pid, port, world, start time, the command) and drop it when Foundry exits. `foundry-test status` reads it and says how many users are in the world; `foundry-test stop` stops that Foundry.
+- **No second boot on a held data path.** `start`, `open`, `guide`, `record` and `setup` refuse while a recorded Foundry runs, with its pid, its port and the command that stops it. Before, `setup` rebuilt the module links under the running Foundry, and Foundry then failed on its own lock with "Process from config.webServer was not able to start" as the one message Playwright showed.
+- **An empty test Foundry quits.** One that nobody has been in for 30 minutes stops itself and says so. `TEST_FOUNDRY_IDLE_MINUTES` sets the time; 0 keeps it up. A Foundry started by a session that ended used to hold the data path until someone found it.
+- `pairing.md` and `harness.md` tell an agent to run `npx foundry-test stop` before it reports back.
+
 ## 0.5.1
 - The guided-test panel's text can be selected.
 - A check's `run` commands (`[{ label, js }]`) become buttons in the panel. Each runs its code as a macro would; what it returns, or the error it throws, shows under the button and goes in the report as the check's `outputs`. Checks no longer ask anyone to type into the console.

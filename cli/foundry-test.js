@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { createWorld } from '../src/create-world.js';
 import { guide, guideReport, record } from '../src/guide.js';
+import { assertNoInstance, describeInstance, readInstance, stopInstance, usersOnline } from '../src/instance.js';
 import { openFoundry } from '../src/open.js';
 import { setupTestData } from '../src/setup.js';
 import { startFoundry } from '../src/start.js';
@@ -9,6 +10,8 @@ const USAGE = `Usage: foundry-test <command>
 
   setup [--reset-world]   Build test/foundry-data: a Foundry data path cloned from yours
   start                   Run setup, then boot Foundry headless on it with TEST_WORLD
+  status                  Say whether a test Foundry runs on this repo's data path, and who is in it
+  stop                    Stop the test Foundry on this repo's data path
   open [--no-browser]     Boot Foundry on a free port for you and an agent to share: you join as
                           Gamemaster, the agent as the Assistant GM
   guide <macro> [--port <n>] [--no-browser]
@@ -25,7 +28,8 @@ const USAGE = `Usage: foundry-test <command>
                           pf2e-test
 
 Environment: TEST_FOUNDRY_PORT (30005), TEST_WORLD (foundry-test), TEST_SYSTEM (any),
-FOUNDRY_DATA, FOUNDRY_APP, FOUNDRY_VERSION (14), TEST_FOUNDRY_SKIP_SETUP=1 (start only).`;
+FOUNDRY_DATA, FOUNDRY_APP, FOUNDRY_VERSION (14), TEST_FOUNDRY_SKIP_SETUP=1 (start only),
+TEST_FOUNDRY_IDLE_MINUTES (30; a Foundry nobody is in for that long quits; 0 keeps it up).`;
 
 const [command, ...args] = process.argv.slice(2);
 
@@ -55,6 +59,7 @@ function option(name) {
 
 try {
   if (command === 'setup') {
+    assertNoInstance();
     setupTestData({ resetWorld: args.includes('--reset-world') });
   } else if (command === 'create-world') {
     await createWorld({ system: option('system'), replace: args.includes('--replace') });
@@ -70,6 +75,13 @@ try {
     const { video, errors } = await record({ macro, out, port: number('port'), hold: number('hold') });
     console.log(`\n🎞️  ${video}`);
     if (errors.length) console.log(`⚠️  ${errors.length} browser error(s) while filming:\n${errors.map((e) => `   ${e}`).join('\n')}`);
+  } else if (command === 'status') {
+    const running = readInstance();
+    if (!running) console.log('No test Foundry runs on this data path.');
+    else console.log(`A test Foundry runs: ${describeInstance(running)}, users in the world: ${(await usersOnline(`http://127.0.0.1:${running.port}`)) ?? 'no answer'}.`);
+  } else if (command === 'stop') {
+    const stopped = await stopInstance();
+    console.log(stopped ? `Stopped the test Foundry: ${describeInstance(stopped)}.` : 'No test Foundry runs on this data path.');
   } else if (command === 'start') {
     process.exitCode = await startFoundry();
   } else {

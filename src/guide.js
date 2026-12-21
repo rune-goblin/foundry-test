@@ -48,7 +48,7 @@ export async function guide({ macro, port, browser = true, root = process.cwd(),
     log(`✨ The checks panel opens for the Gamemaster at ${local(port)}/join`);
     return 0;
   }
-  return openFoundry({ root, env, browser, log, prepare: (base) => withPage(base, async (page) => { await asBootGm(page, root, log); await build(page); }) });
+  return openFoundry({ root, env, browser, log, command: 'guide', prepare: (base) => withPage(base, async (page) => { await asBootGm(page, root, log); await build(page); }) });
 }
 
 /** Every guided-test scene's answers, notes and state, read from the Foundry at `port`. */
@@ -64,7 +64,7 @@ export async function record({ macro, out, port, hold, root = process.cwd(), env
   const options = { macro: resolve(root, macro), out: resolve(root, out), hold, log };
   if (port) return recordGuidedTest({ ...options, base: local(port), logIn: asAssistant });
   const free = await freePort(foundryPort(env));
-  const { child, exited } = spawnFoundry({ root, env: { ...env, TEST_FOUNDRY_PORT: String(free) }, log });
+  const { child, exited } = spawnFoundry({ root, env: { ...env, TEST_FOUNDRY_PORT: String(free) }, log, command: 'record' });
   const base = local(free);
   try {
     await waitForServer(base, () => child.exitCode === null && child.signalCode === null);

@@ -68,6 +68,9 @@ for the versioned app name), `TEST_FOUNDRY_SKIP_SETUP=1`.
 - **The module stays inactive after enabling**: open the test world in the test Foundry
   (`npx foundry-test start`, then the port in a browser), enable it in Manage Modules, re-run.
 - **Webserver timeout**: run `npx foundry-test start` by hand to see Foundry's own output.
+- **"A test Foundry already runs on …"**: an earlier `start`, `open` or `guide` still holds the
+  data path, on the port the message names. `npx foundry-test stop` stops it; if another session
+  started it, ask the user first. Stop every Foundry you start before you finish.
   `test/foundry-data/Logs/` holds its logs.
 
 ## create-world failures

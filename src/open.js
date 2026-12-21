@@ -49,9 +49,9 @@ export async function ensureAssistant(base, log = console.log) {
  * Gamemaster, the agent as the Assistant GM. `prepare(base)` runs once the world is up, before the
  * join page opens. Resolves with Foundry's exit code.
  */
-export async function openFoundry({ root = process.cwd(), env = process.env, browser = true, prepare, log = console.log } = {}) {
+export async function openFoundry({ root = process.cwd(), env = process.env, browser = true, prepare, log = console.log, command = 'open' } = {}) {
   const port = await freePort(foundryPort(env));
-  const { child, world, exited } = spawnFoundry({ root, env: { ...env, TEST_FOUNDRY_PORT: String(port) }, log });
+  const { child, world, exited } = spawnFoundry({ root, env: { ...env, TEST_FOUNDRY_PORT: String(port) }, log, command });
   const base = `http://localhost:${port}`;
   try {
     await waitForServer(base, () => child.exitCode === null && child.signalCode === null);
@@ -60,7 +60,7 @@ export async function openFoundry({ root = process.cwd(), env = process.env, bro
     if (prepare) await prepare(base);
     log(`\n✨ World "${world}" is open at ${base}/join`);
     log(`   Users (no passwords): ${users.map((u) => u.name).join(', ')}`);
-    log(`   You join as Gamemaster; an agent joins as ${ASSISTANT_NAME}. Ctrl-C stops Foundry.`);
+    log(`   You join as Gamemaster; an agent joins as ${ASSISTANT_NAME}. Ctrl-C or \`npx foundry-test stop\` stops Foundry.`);
   } catch (error) {
     child.kill('SIGINT');
     throw error;
