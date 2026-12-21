@@ -13,6 +13,10 @@ describe('start', () => {
     ]);
   });
 
+  it('sets an administrator password only when given one', () => {
+    expect(foundryArgs({ testData: '/t', port: 30005, world: 'w', adminPassword: 'password' }).at(-1)).toBe('--adminPassword=password');
+  });
+
   it('uses FOUNDRY_APP when it holds main.js', () => {
     const app = mkdtempSync(join(tmpdir(), 'ft-app-'));
     writeFileSync(join(app, 'main.js'), '');

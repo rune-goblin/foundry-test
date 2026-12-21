@@ -5,6 +5,9 @@ import { ASSISTANT_NAME, addMissingUsers, findAssistant, joinAsFirstGm, readJoin
 import { freePort } from './ports.js';
 import { spawnFoundry } from './start.js';
 
+// With no administrator password Foundry lets only a Gamemaster in the world return to setup: the join page refuses.
+export const ADMIN_PASSWORD = 'password';
+
 const OPENERS = { darwin: ['open'], win32: ['cmd', '/c', 'start', ''], linux: ['xdg-open'] };
 
 export function openBrowser(url, log) {
@@ -51,7 +54,7 @@ export async function ensureAssistant(base, log = console.log) {
  */
 export async function openFoundry({ root = process.cwd(), env = process.env, browser = true, prepare, log = console.log, command = 'open' } = {}) {
   const port = await freePort(foundryPort(env));
-  const { child, world, exited } = spawnFoundry({ root, env: { ...env, TEST_FOUNDRY_PORT: String(port) }, log, command });
+  const { child, world, exited } = spawnFoundry({ root, env: { ...env, TEST_FOUNDRY_PORT: String(port) }, log, command, adminPassword: ADMIN_PASSWORD });
   const base = `http://localhost:${port}`;
   try {
     await waitForServer(base, () => child.exitCode === null && child.signalCode === null);
@@ -60,6 +63,7 @@ export async function openFoundry({ root = process.cwd(), env = process.env, bro
     if (prepare) await prepare(base);
     log(`\n✨ World "${world}" is open at ${base}/join`);
     log(`   Users (no passwords): ${users.map((u) => u.name).join(', ')}`);
+    log(`   Return to Setup asks for the administrator password: ${ADMIN_PASSWORD}`);
     log(`   You join as Gamemaster; an agent joins as ${ASSISTANT_NAME}. Ctrl-C or \`npx foundry-test stop\` stops Foundry.`);
   } catch (error) {
     child.kill('SIGINT');

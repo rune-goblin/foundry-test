@@ -18,7 +18,7 @@ folder: `FOUNDRY_DATA`, else `.dev-paths.json`'s `foundryData`, else the usual i
 
 - `Config/options.json` sets the port and turns UPnP off. `license.json` is copied from the real
   `Config/`. There is no `admin.txt`, so there is no admin password: specs join a world, never
-  `/setup`.
+  `/setup`. `open` and `guide` set one, `password`, for the person who joins.
 - `systems` and `modules` are cloned on every start (copy-on-write on APFS, so seconds and a few
   MB). Clones keep the test Foundry from taking LevelDB locks on the real packs and worlds, so the
   desktop Foundry can run during a suite. Set `TEST_FOUNDRY_SKIP_SETUP=1` to boot without

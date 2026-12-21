@@ -23,8 +23,8 @@ export function findFoundryApp(env = process.env) {
   return found;
 }
 
-export function foundryArgs({ testData, port, world }) {
-  return [`--dataPath=${testData}`, `--port=${port}`, '--noupnp', `--world=${world}`];
+export function foundryArgs({ testData, port, world, adminPassword }) {
+  return [`--dataPath=${testData}`, `--port=${port}`, '--noupnp', `--world=${world}`, ...(adminPassword ? [`--adminPassword=${adminPassword}`] : [])];
 }
 
 /**
@@ -32,7 +32,7 @@ export function foundryArgs({ testData, port, world }) {
  * It is recorded in the data path while it runs (`foundry-test status`, `stop`), and quits once nobody has been
  * in the world for TEST_FOUNDRY_IDLE_MINUTES.
  */
-export function spawnFoundry({ root = process.cwd(), env = process.env, log = console.log, command = 'start' } = {}) {
+export function spawnFoundry({ root = process.cwd(), env = process.env, log = console.log, command = 'start', adminPassword } = {}) {
   const testData = testDataPath(root);
   assertNoInstance(root);
   const idle = idleMinutes(env);
@@ -49,7 +49,7 @@ export function spawnFoundry({ root = process.cwd(), env = process.env, log = co
   const world = testWorld(env);
   log(`Starting Foundry from ${app} on port ${port}, world "${world}"`);
 
-  const child = spawn(process.execPath, ['main.js', ...foundryArgs({ testData, port, world })], {
+  const child = spawn(process.execPath, ['main.js', ...foundryArgs({ testData, port, world, adminPassword })], {
     cwd: app,
     stdio: 'inherit',
   });

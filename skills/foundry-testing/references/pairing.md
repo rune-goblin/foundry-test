@@ -18,6 +18,7 @@ edits to scripts, styles and language files.
 ## Roles
 
 - The user joins as **Gamemaster**.
+- The administrator password, for Return to Setup, is `password`. Users have none.
 - You join as **Assistant**, an Assistant GM with no password. `open` adds the user to a world
   that lacks one, in the test copy only.
 

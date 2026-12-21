@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.3
+- **Return to Setup works from the join page.** `open`, and `guide` when it boots Foundry, set the administrator password `password` and print it. With none set, Foundry refuses everyone on that page, whatever they type. Playwright runs and `start` still set none.
+
 ## 0.7.2
 - The checks panel sets no text smaller than 14 px.
 
