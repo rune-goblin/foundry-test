@@ -47,7 +47,12 @@ export async function buildScene(page, macroPath, { only = null } = {}) {
     const raised = said.length ? ` It said:\n  ${said.join('\n  ')}` : '';
     throw new Error(`${macroPath} built no guided test: a check macro ends by returning game.modules.get("guided-test").api.build({ test, scenes }).${raised}`);
   }
-  await page.evaluate((id) => window.game.scenes.get(id).activate(), made.scene);
+  await page.evaluate((id) => {
+    const scene = window.game.scenes.get(id);
+    // Activating the active scene changes nothing, so the page would stay on the last scene built.
+    return scene.active ? scene.view() : scene.activate();
+  }, made.scene);
+  await page.waitForFunction((id) => window.canvas.ready && window.canvas.scene?.id === id, made.scene, { timeout: 60_000 });
   return made;
 }
 

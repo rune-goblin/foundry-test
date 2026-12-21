@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+- `buildScene` answers once the page shows the test's first scene. In a world whose active scene was already that one, the page stayed on the last scene built, and Start began there.
+- The panel's Start button says what it does: it starts the checks of the scene in view.
+
 ## 0.7.0
 - **A guided test is a folder of scenes, one for each subject.** A macro ends with `game.modules.get("guided-test").api.build({ test, report, scenes })`. The panel lists every check of the test and moves from scene to scene; answers, notes and button outputs stay on the scene they belong to. Macros that wrote `flags["guided-test"].checks` themselves need converting: a scene without a `test` name opens no panel.
 - **Each check says where to look, what passes and what fails** (`look`, `pass`, `fail`, in place of `text`). `build` refuses a check that lacks one.
