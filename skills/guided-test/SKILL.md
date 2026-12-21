@@ -44,7 +44,7 @@ return game.modules.get("guided-test").api.build({
     key: "door", title: "Light at a door", data: { width: 1400, height: 1200, ... },   // Scene.create data
     make: async scene => { ... },      // walls, lights and tokens; the scene is on the canvas by then
     baseline: [actions],               // run before every check of this scene, so the order of clicks never matters
-    steps: [{ title, did, look, pass, fail, you, setup: [actions], run: [{ label, js }], hold }]
+    steps: [{ title, did, look, pass, fail, you, setup: [actions], press: [{ label, actions, back }], run: [{ label, js }], hold }]
   }]
 });
 ```
@@ -54,6 +54,12 @@ return game.modules.get("guided-test").api.build({
 - `pass`: what is there when the feature works. `fail`: what is there when it doesn't. `build` refuses a check that
   lacks `title`, `did`, `look`, `pass` or `fail`.
 - `you` (optional): what the person does before looking. Leave it out when there is nothing to operate.
+- `press`: a button for each thing the person does in the check, `[{ label, actions }]`, labelled with what it does
+  ("Close the settings window"). Never describe a click the panel can make: give a button. For something with two
+  states, add `back: { label, actions }`: the button then offers the way back, so the person flips between the two
+  and compares. The actions are the ones `setup` takes, with `{ do: "close" }` (close the windows the check opened,
+  unsaved) and `{ do: "field", name, value }` (set a field of an opened window as an edit would).
+- "Run test" under "What the panel just did" sets the check up again from the start.
 - `run`: buttons for anything the person would otherwise type into the console or chat,
   `[{ label, js }]`. `js` is the body of an async function, run as a macro runs; its return value (or the error it
   throws) shows under the button and goes in the report as the check's `outputs`. Never ask the person to type a

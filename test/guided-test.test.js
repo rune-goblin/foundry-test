@@ -37,6 +37,14 @@ describe('the guided-test module', () => {
       .toEqual(['two scenes share the key "door"', 'a scene has no key', '"door" check 2 (Open) lacks pass, fail', '"door" has no checks']);
   });
 
+  it("refuses a check's button that has no label or no actions, on either side of a toggle", () => {
+    const whole = { title: 'Shut', did: 'Shut the door.', look: 'The floor.', pass: 'It is black.', fail: 'Light shows.' };
+    const open = { label: 'Open the door', actions: [] };
+    expect(testProblems([{ key: 'door', steps: [{ ...whole, press: [{ ...open, back: { label: 'Shut the door', actions: [] } }] }] }])).toEqual([]);
+    expect(testProblems([{ key: 'door', steps: [{ ...whole, press: [{ ...open, back: { label: 'Shut the door' } }] }] }]))
+      .toEqual(['"door" check 1 (Shut) lacks a label and actions on every press button']);
+  });
+
   it('reads a setting key as its module, then the setting', () => {
     expect(splitKey('penumbra.spot.enabled')).toEqual(['penumbra', 'spot.enabled']);
     for (const bad of ['enabled', '.enabled', 'penumbra.']) expect(() => splitKey(bad)).toThrow(/names no module/);

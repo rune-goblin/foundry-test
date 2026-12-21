@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0
+- **A check has buttons for what the person does.** `press: [{ label, actions, back }]` puts a labelled button in the panel for each action; with `back` the button toggles between two states. New actions: `close` shuts the windows the check opened, and `field` sets a field in one of them.
+- "Run again" is "Run test" and sits under what the panel just did.
+
 ## 0.7.3
 - **Return to Setup works from the join page.** `open`, and `guide` when it boots Foundry, set the administrator password `password` and print it. With none set, Foundry refuses everyone on that page, whatever they type. Playwright runs and `start` still set none.
 
