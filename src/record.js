@@ -13,8 +13,8 @@ const unpause = (page) => page.evaluate(() => { if (window.game.paused) window.g
 function settle(page, title) {
   return page.waitForFunction(([panel, t]) => {
     const picked = document.querySelector(`${panel} .gt-picked`);
-    return window.game?.ready && picked?.textContent.endsWith(t) && !document.querySelector(`${panel} .gt-busy`);
-  }, [PANEL, title], { timeout: 120_000 });
+    return window.game?.ready && picked?.textContent === t && !document.querySelector(`${panel} .gt-busy`);
+  }, [PANEL, title], { timeout: 45_000 });
 }
 
 function encode(webm, out, metadata, log) {
@@ -54,18 +54,15 @@ export async function recordGuidedTest({ base, macro, out, logIn, hold = 6, log 
     const made = await buildScene(page, macro);
     const panel = page.locator(PANEL);
     await panel.waitFor();
-    const { title, steps } = await page.evaluate(([id, flag]) => {
-      const checks = window.game.scenes.get(id).getFlag(flag, 'checks');
-      return { title: checks.title ?? window.game.scenes.get(id).name, steps: checks.steps.map((s) => ({ group: s.group, title: s.title, hold: s.hold })) };
-    }, [made.scene, GUIDED_TEST_ID]);
-    log(`🎬 ${title}: ${steps.length} checks`);
+    const steps = await page.evaluate((flag) => window.game.modules.get(flag).api.outline(), GUIDED_TEST_ID);
+    log(`🎬 ${made.test}: ${steps.length} checks`);
     await page.waitForTimeout(3000);
 
     const chapters = [{ at: 0, title: 'Scene and introduction' }];
     for (const [i, step] of steps.entries()) {
       const reload = await page.evaluate(([flag, index]) => window.game.modules.get(flag).api.willReload(index), [GUIDED_TEST_ID, i]);
       const button = i === 0 ? panel.locator('.gt-go') : panel.getByRole('button', { name: 'Next' });
-      chapters.push({ at: at(), title: `${i + 1} · ${step.title}` });
+      chapters.push({ at: at(), title: `${step.label} · ${step.title}` });
       if (reload) {
         await Promise.all([page.waitForEvent('load', { timeout: 60_000 }), button.click()]);
         await waitForGameReady(page);
@@ -73,18 +70,21 @@ export async function recordGuidedTest({ base, macro, out, logIn, hold = 6, log 
       } else {
         await button.click();
       }
-      await settle(page, step.title);
+      await settle(page, `${step.label} · ${step.title}`);
       log(`   ${i + 1}/${steps.length} ${step.title}${reload ? ' (reloaded)' : ''}`);
       await page.waitForTimeout((step.hold ?? hold) * 1000);
     }
 
-    await page.evaluate(async (id) => { await window.game.scenes.get(id).delete(); }, made.scene);
     const end = at();
+    await page.evaluate(async ([flag, ids]) => {
+      await window.Scene.deleteDocuments(ids);
+      await window.game.modules.get(flag).api.restoreSettings();
+    }, [GUIDED_TEST_ID, made.scenes]);
     const video = page.video();
     await context.close();
     const webm = await video.path();
     const metadata = join(scratch, 'chapters.txt');
-    writeFileSync(metadata, chapterFile(title, chapters, end));
+    writeFileSync(metadata, chapterFile(made.test, chapters, end));
     return { video: encode(webm, out, metadata, log), chapters, errors };
   } finally {
     await browser.close();

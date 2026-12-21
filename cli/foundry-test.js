@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { createWorld } from '../src/create-world.js';
-import { guide, guideReport, record } from '../src/guide.js';
+import { exportTests, guide, guideReport, record } from '../src/guide.js';
 import { assertNoInstance, describeInstance, readInstance, stopInstance, usersOnline } from '../src/instance.js';
 import { openFoundry } from '../src/open.js';
 import { setupTestData } from '../src/setup.js';
@@ -14,12 +14,15 @@ const USAGE = `Usage: foundry-test <command>
   stop                    Stop the test Foundry on this repo's data path
   open [--no-browser]     Boot Foundry on a free port for you and an agent to share: you join as
                           Gamemaster, the agent as the Assistant GM
-  guide <macro> [--port <n>] [--no-browser]
-                          Build a guided test's scene from its macro and make it the active scene:
-                          the checks panel walks you through it. Boots a test Foundry as open does,
-                          or uses the one at --port
+  guide <macro> [--only <scene>] [--port <n>] [--no-browser]
+                          Build a guided test's scenes from its macro and make the first one active:
+                          the checks panel walks you through them. Uses this repo's running test
+                          Foundry and reloads the tab in it, or boots one as open does. --only builds
+                          one scene again, by its key, and keeps the answers on the others
   guide --report [--port <n>]
                           Print every guided test's answers, notes and state as JSON
+  export <macro...> --out <dir>
+                          Write guided tests' scenes as compendium source for foundryvtt-cli
   record <macro> [--out <file>] [--hold <s>] [--port <n>]
                           Film a guided test from start to finish as an MP4 with a chapter per check
   create-world [--system <id>] [--replace]
@@ -68,7 +71,11 @@ try {
   } else if (command === 'guide' && args.includes('--report')) {
     console.log(JSON.stringify(await guideReport({ port: number('port') }), null, 2));
   } else if (command === 'guide') {
-    process.exitCode = await guide({ macro: macroArg(), port: number('port'), browser: !args.includes('--no-browser') });
+    process.exitCode = await guide({ macro: macroArg(), only: option('only'), port: number('port'), browser: !args.includes('--no-browser') });
+  } else if (command === 'export') {
+    const macros = args.slice(0, args.findIndex((a) => a.startsWith('--')));
+    if (!macros.length || !option('out')) throw new Error('export needs the check macros, then --out <dir>');
+    await exportTests({ macros, out: option('out') });
   } else if (command === 'record') {
     const macro = macroArg();
     const out = option('out') ?? `${macro.replace(/\.[^./]+$/, '').replace(/-macro$/, '')}.mp4`;

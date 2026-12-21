@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0
+- **A guided test is a folder of scenes, one for each subject.** A macro ends with `game.modules.get("guided-test").api.build({ test, report, scenes })`. The panel lists every check of the test and moves from scene to scene; answers, notes and button outputs stay on the scene they belong to. Macros that wrote `flags["guided-test"].checks` themselves need converting: a scene without a `test` name opens no panel.
+- **Each check says where to look, what passes and what fails** (`look`, `pass`, `fail`, in place of `text`). `build` refuses a check that lacks one.
+- **`guide` uses the test Foundry already running for the repo.** It builds the test there, makes it the active scene and reloads the tab that is open on it, so one Foundry and one tab serve every test. With none running it boots one, as before. `guide --report` finds the running one too.
+- `guide --only <key>` builds one scene again and keeps the answers on the others.
+- The panel puts back the settings a test changed when the GM leaves its scenes or presses Reset.
+- A window a check opens stands clear of the panel, and closes unsaved when the next check starts.
+- `foundry-test export <macro...> --out <dir>` writes guided tests as compendium source for foundryvtt-cli, with ids that stay the same from one export to the next.
+- The panel can run inside another module: `module/scripts/panel.js` exports `install()`.
+
 ## 0.6.0
 - **A test Foundry is recorded while it runs, and stopped by name.** `start`, `open`, `guide` and `record` write `test/foundry-data/foundry-test-instance.json` (pid, port, world, start time, the command) and drop it when Foundry exits. `foundry-test status` reads it and says how many users are in the world; `foundry-test stop` stops that Foundry.
 - **No second boot on a held data path.** `start`, `open`, `guide`, `record` and `setup` refuse while a recorded Foundry runs, with its pid, its port and the command that stops it. Before, `setup` rebuilt the module links under the running Foundry, and Foundry then failed on its own lock with "Process from config.webServer was not able to start" as the one message Playwright showed.

@@ -48,6 +48,8 @@
 .gt-nav button { flex: 1; }
 .gt-busy { padding: 0.5rem 0.7rem; border-radius: 6px; background: rgba(232, 176, 74, 0.18); border: 1px solid var(--gt-now); font-size: var(--font-size-14, 14px); }
 .gt-report { display: flex; flex-direction: column; gap: 0.5rem; padding-top: 0.9rem; border-top: 1px solid rgba(255, 255, 255, 0.1); }
-.gt-report textarea { font-size: var(--font-size-14, 14px); }
 .gt-row { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.85em; }
 .gt-state { margin: 0.3rem 0; }
+.gt-label.pass { color: var(--gt-pass); opacity: 1; }
+.gt-label.fail { color: var(--gt-fail); opacity: 1; }
+.gt-note { font-size: var(--font-size-14, 14px); }

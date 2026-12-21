@@ -7,7 +7,7 @@ import { spawnFoundry } from './start.js';
 
 const OPENERS = { darwin: ['open'], win32: ['cmd', '/c', 'start', ''], linux: ['xdg-open'] };
 
-function openBrowser(url, log) {
+export function openBrowser(url, log) {
   const [command, ...args] = OPENERS[process.platform] ?? OPENERS.linux;
   execFile(command, [...args, url], (error) => {
     if (error) log(`⚠️  Could not open a browser (${error.message}). Open ${url} yourself.`);

@@ -78,13 +78,21 @@ export declare function ensureModulesActive(page: Page, ids: string[]): Promise<
 
 /** The id of the Foundry module that carries the checks panel for guided tests. */
 export declare const GUIDED_TEST_ID: 'guided-test';
-/** Run a check-scene macro on a GM's page and make its scene the active one. */
-export declare function buildScene(page: Page, macroPath: string): Promise<{ scene: string; [key: string]: unknown }>;
-export interface GuidedTestReport {
+/** What building a guided test answers: the scene to show first and every scene built, by id. */
+export interface BuiltGuidedTest {
+  test: string;
   scene: string;
-  state: { foundry: string; system: string; modules: Record<string, string>; settings: Record<string, unknown>; calls: Record<string, unknown> };
-  checks: { label: string; group: string; title: string; result: 'pass' | 'fail' | 'unchecked' }[];
-  notes: string;
+  scenes: string[];
 }
-/** Every guided-test scene's report, read from a GM's page. */
+/** Run a guided test's macro on a GM's page and make its first scene the active one. `only` builds one scene again, by its key. */
+export declare function buildScene(page: Page, macroPath: string, options?: { only?: string | null }): Promise<BuiltGuidedTest>;
+export interface GuidedTestReport {
+  test: string;
+  state: { foundry: string; system: string; modules: Record<string, string>; settings: Record<string, unknown>; calls: Record<string, unknown> };
+  checks: {
+    label: string; scene: string; title: string; result: 'pass' | 'fail' | 'unchecked';
+    note?: string; outputs?: Record<string, { label: string; output: string }>;
+  }[];
+}
+/** Every guided test's report, read from a GM's page. */
 export declare function readReports(page: Page): Promise<GuidedTestReport[]>;

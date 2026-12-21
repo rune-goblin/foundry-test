@@ -1,16 +1,37 @@
 export const FLAG = "guided-test";
 
-/** "2b": the step's group by number and its place in the group by letter. */
-export function stepLabel(steps, index) {
-  const groups = [...new Set(steps.map(s => s.group))];
-  const group = steps[index].group;
-  const place = steps.slice(0, index).filter(s => s.group === group).length;
-  return `${groups.indexOf(group) + 1}${String.fromCharCode(97 + place)}`;
+// getFlag refuses a scope whose module is off, and a copy of this panel can run inside another module.
+export const checksOf = scene => scene?.flags?.[FLAG]?.checks ?? null;
+
+export const testOf = scene => checksOf(scene)?.test ?? null;
+
+/** A guided test's scenes, in the order its macro lists them. */
+export const testScenes = (scenes, test) => scenes.filter(s => testOf(s) === test).sort((a, b) => checksOf(a).order - checksOf(b).order);
+
+/** Every check of a test in order, labelled by its scene's number and its place in the scene: "2b". */
+export const entriesOf = scenes => scenes.flatMap((scene, s) => checksOf(scene).steps.map((step, index) => ({
+  scene, index, step, key: checksOf(scene).key, label: `${s + 1}${String.fromCharCode(97 + index)}`,
+})));
+
+export const answerOf = ({ scene, index }) => checksOf(scene).results?.[index] ?? null;
+
+export function tally(entries) {
+  const answers = entries.map(answerOf);
+  return { total: answers.length, done: answers.filter(Boolean).length, failed: answers.filter(a => a === "fail").length };
 }
 
-export function tally(steps, results = {}) {
-  const answers = steps.map((s, i) => results[i]);
-  return { total: answers.length, done: answers.filter(Boolean).length, failed: answers.filter(r => r === "fail").length };
+const NEEDED = ["title", "did", "look", "pass", "fail"];
+
+/** What stops a scene list from being a guided test: every check says where to look, what passes and what fails. */
+export function testProblems(scenes) {
+  const keys = scenes.map(s => s.key);
+  return [
+    ...keys.filter((key, i) => !key || keys.indexOf(key) !== i).map(key => (key ? `two scenes share the key "${key}"` : "a scene has no key")),
+    ...scenes.flatMap(({ key, steps }) => (steps?.length ? steps.flatMap((step, i) => {
+      const missing = NEEDED.filter(field => !step[field]);
+      return missing.length ? [`"${key}" check ${i + 1} (${step.title ?? "no title"}) lacks ${missing.join(", ")}`] : [];
+    }) : [`"${key}" has no checks`])),
+  ];
 }
 
 /** "penumbra.spot.enabled" → ["penumbra", "spot.enabled"]: a setting key names its module first. */

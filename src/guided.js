@@ -10,8 +10,10 @@ export const GPU_ARGS = process.platform === 'darwin' ? ['--use-angle=metal', '-
 
 export const launchBrowser = () => chromium.launch({ args: GPU_ARGS });
 
-/** Run a macro's source on the page, with the notifications it raised. */
-const runMacro = (page, source) => page.evaluate(async (text) => {
+/** Run a macro's source on the page, with the notifications it raised. `only` names the one scene to build. */
+const runMacro = (page, source, only) => page.evaluate(async ([text, flag, key]) => {
+  const { api } = window.game.modules.get(flag);
+  api.only = key;
   const notes = window.ui.notifications;
   const said = [];
   const notify = notes.notify;
@@ -23,41 +25,41 @@ const runMacro = (page, source) => page.evaluate(async (text) => {
     return { made: await (0, eval)(text), said };
   } finally {
     notes.notify = notify;
+    api.only = null;
   }
-}, source);
+}, [source, GUIDED_TEST_ID, only]);
 
 /**
- * Run a check-scene macro on a GM's page and make its scene the active one, so every client that
- * joins lands on it. The macro is a script whose value is a promise of `{ scene: <id> }`. A macro
+ * Run a guided test's macro on a GM's page and make its first scene the active one, so every client
+ * that joins lands on it. The macro's value is what the Guided Test module's `build` answers. A macro
  * that had to switch on a setting needing a reload answers `{ reload: true }`: the page reloads and
- * the macro runs once more.
+ * the macro runs once more. With `only`, one scene is built again, by its key.
  */
-export async function buildScene(page, macroPath) {
+export async function buildScene(page, macroPath, { only = null } = {}) {
   const source = readFileSync(macroPath, 'utf8');
-  let { made, said } = await runMacro(page, source);
+  let { made, said } = await runMacro(page, source, only);
   if (made?.reload) {
     await page.reload();
     await page.waitForFunction(() => window.game?.ready === true, undefined, { timeout: 60_000 });
-    ({ made, said } = await runMacro(page, source));
+    ({ made, said } = await runMacro(page, source, only));
   }
   if (!made?.scene) {
     const raised = said.length ? ` It said:\n  ${said.join('\n  ')}` : '';
-    throw new Error(`${macroPath} did not answer { scene: <id> }: a check macro ends by returning its scene's id.${raised}`);
+    throw new Error(`${macroPath} built no guided test: a check macro ends by returning game.modules.get("guided-test").api.build({ test, scenes }).${raised}`);
   }
-  await page.evaluate(async ([id, flag]) => {
-    const scene = window.game.scenes.get(id);
-    if (!scene.getFlag(flag, 'checks')) throw new Error(`scene "${scene.name}" carries no flags.${flag}.checks`);
-    await scene.activate();
-  }, [made.scene, GUIDED_TEST_ID]);
+  await page.evaluate((id) => window.game.scenes.get(id).activate(), made.scene);
   return made;
 }
 
-/** Every guided-test scene's report: the answers, the notes and the state the scene asked for. */
+/** Reload every other client in the world, as Foundry does when a setting needs it: their pages pick up new code. */
+export const reloadOthers = (page) => page.evaluate(() => { window.game.socket.emit('reload'); });
+
+/** Every guided test's report: the answers, the notes and the state the test asked for. */
 export const readReports = (page) => page.evaluate((flag) => window.game.modules.get(flag).api.reports(), GUIDED_TEST_ID);
 
 export async function requireGuidedTest(page) {
   const active = await page.evaluate((flag) => !!window.game.modules.get(flag)?.active, GUIDED_TEST_ID);
-  if (!active) throw new Error(`${GUIDED_TEST_ID} is off in this world. Restart it with a foundry-test 0.5.0 command (open, guide or a Playwright run), which turns it on.`);
+  if (!active) throw new Error(`${GUIDED_TEST_ID} is off in this world. Restart it with a foundry-test command (open, guide or a Playwright run), which turns it on.`);
 }
 
 /** The ffmpeg metadata file that names a chapter for each check. Times are seconds into the video. */

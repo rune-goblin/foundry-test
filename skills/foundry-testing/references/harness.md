@@ -45,8 +45,9 @@ npx playwright test --ui                   # Playwright UI mode
 npx playwright show-report test/e2e-report # the last HTML report
 TEST_WORLD=my-world npx foundry-test start # just boot the test Foundry, for poking at it
 npx foundry-test open                      # boot it on a free port and open the join page, to share with an agent (pairing.md)
-npx foundry-test guide <macro>             # as open, with a guided test's scene built and active (the guided-test skill)
-npx foundry-test guide --report --port <n> # the guided tests' answers and notes, as JSON
+npx foundry-test guide <macro>             # a guided test in the repo's running test Foundry, or a new one (the guided-test skill)
+npx foundry-test guide --report            # the guided tests' answers and notes, as JSON
+npx foundry-test export <macro> --out <dir> # a guided test's scenes as compendium source
 npx foundry-test record <macro>            # film a guided test start to finish, as MP4 with a chapter per check
 ```
 

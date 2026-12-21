@@ -9,47 +9,55 @@ description: >-
 
 # Guided tests
 
-A guided test is a macro in the module's `test/scenes/` (`<name>-check-macro.js`) that builds one scene. The scene
-carries its checks in `flags["guided-test"].checks`. foundry-test links its Guided Test module into every test data
-path and turns it on, and that module opens the checks panel whenever a GM views such a scene. The panel's Start and
-arrows walk the checks. The panel can't be closed while its scene is on view: Escape folds it to its title bar,
-and a double-click on the bar opens it again. Each check sets the scene up from data, says what it did, what the person should see and
-what they do, and records Looks as described or Looks different, with notes.
+A guided test is a macro in the module's `test/scenes/` (`<name>-check-macro.js`) that builds a folder of scenes, one
+for each subject. Each scene carries its own checks in `flags["guided-test"].checks`. foundry-test links its Guided
+Test module into every test data path and turns it on, and that module opens the checks panel whenever a GM views such
+a scene. The panel lists every check of the test; its Start, arrows and list open the check's scene and set it up from
+data. It says what it did, where to look, what passes and what fails, and records Pass or Fail with a note for each check.
+It can't be closed while its scene is on view: Escape folds it to its title bar, and a double-click on the bar opens it
+again. Leaving the test's scenes, or Reset, puts back every setting the checks changed.
 
 ## Commands
 
 ```bash
-npx foundry-test guide test/scenes/<name>-check-macro.js     # boots the test Foundry, builds the scene, opens the join page
-npx foundry-test guide <macro> --port <n>                     # builds it in a Foundry already running there
-npx foundry-test guide --report --port <n>                    # every guided test's answers, notes and state, as JSON
+npx foundry-test guide test/scenes/<name>-check-macro.js     # builds the test in this repo's test Foundry and moves the person's tab to it
+npx foundry-test guide <macro> --only <scene key>             # builds one scene again; answers on the others stay
+npx foundry-test guide --report                               # every guided test's answers, notes and state, as JSON
 npx foundry-test record <macro> [--out x.mp4] [--hold <s>]    # films the whole run, one chapter per check
+npx foundry-test export <macro...> --out <dir>                # the scenes as compendium source for foundryvtt-cli
 ```
 
-`guide` without `--port` runs in the background like `open`: the person joins as Gamemaster and the panel is there.
-With `--port`, foundry-test joins as the Assistant GM and the scene becomes the active one, so it moves the person's
-view. `record` boots its own Foundry on a free port (or uses `--port`), films in a GPU-backed headless Chromium, and
-needs ffmpeg for MP4 with chapters (WebM without). Each check is held for its `hold` seconds, default 6.
+One Foundry and one tab serve every test. The first `guide` boots the repo's test Foundry (in the background, as `open`
+does) and opens the join page; the person joins as Gamemaster and leaves the tab open. A later `guide` finds that
+Foundry, builds as the Assistant GM in a hidden browser, makes the test's first scene active and reloads the person's
+tab, which picks up new module code too. `--port <n>` names another Foundry. `record` and `export` boot their own, so
+stop the shared one first (`npx foundry-test stop`), when the person is done with it. `record` needs ffmpeg for MP4
+with chapters (WebM without); each check is held for its `hold` seconds, default 6.
 
-## The scene flag
+## The macro
 
 ```js
-await scene.update({ "flags.guided-test.checks": {
-  title: "My module – step 4 check",
-  baseline: [actions],               // run before every check, so the order of clicks never matters
-  steps: [{ group, title, did, text, you, setup: [actions], run: [{ label, js }], hold }],
-  report: { modules: ["my-module"], settings: ["my-module.feature.enabled"], calls: ["my-module:status"] }
-} });
-return { scene: scene.id };          // the macro's value: foundry-test reads the id
+return game.modules.get("guided-test").api.build({
+  test: "My module – step 4",         // the folder's name and the panel's title
+  report: { modules: ["my-module"], settings: ["my-module.feature.enabled"], calls: ["my-module:status"] },
+  scenes: [{
+    key: "door", title: "Light at a door", data: { width: 1400, height: 1200, ... },   // Scene.create data
+    make: async scene => { ... },      // walls, lights and tokens; the scene is on the canvas by then
+    baseline: [actions],               // run before every check of this scene, so the order of clicks never matters
+    steps: [{ title, did, look, pass, fail, you, setup: [actions], run: [{ label, js }], hold }]
+  }]
+});
 ```
 
+- `did`: what the panel just did, in the past tense.
+- `look`: one place on the map, or the line under a button.
+- `pass`: what is there when the feature works. `fail`: what is there when it doesn't. `build` refuses a check that
+  lacks `title`, `did`, `look`, `pass` or `fail`.
+- `you` (optional): what the person does before looking. Leave it out when there is nothing to operate.
 - `run`: buttons for anything the person would otherwise type into the console or chat,
   `[{ label, js }]`. `js` is the body of an async function, run as a macro runs; its return value (or the error it
   throws) shows under the button and goes in the report as the check's `outputs`. Never ask the person to type a
   line or paste output: give them a button.
-- `group` names a station; the panel labels checks 1a, 1b, 2a by group and place.
-- `did`: what the panel just did, in the past tense. `text`: what the person should see, concrete enough to judge
-  ("the south half of the room is dark"), with the failure stated when it is not obvious. `you`: what they do, or
-  that there is nothing to operate.
 - `report.calls`: `"<module>:<api path>"`, called with no arguments; results go in the copied report and
   `guide --report`, not in the panel.
 
@@ -60,8 +68,8 @@ Actions (`{ do, ... }`):
 | `setting` | `key: "module.key"`, `value`, `reload` | sets a world setting; `reload: true` reloads the page and the check carries on |
 | `scene` | `changes` | updates the scene |
 | `update` | `type`, `id`, `changes` | updates a document the macro marked |
-| `sheet` | `type`, `id` | opens its sheet |
-| `open` | `what: "settings" \| "sceneConfig"` | opens the settings window or the scene's configuration |
+| `sheet` | `type`, `id`, `position` | opens its sheet beside the panel, or at `position` (`{ left, top, width, height }`) |
+| `open` | `what: "settings" \| "sceneConfig"`, `position` | opens the settings window or the scene's configuration, likewise; the next check closes it unsaved |
 | `viewer` | `id`, `x`, `y` | moves a marked token and controls it |
 | `gm` | | releases tokens, on the token layer |
 | `pan` | `x`, `y`, `scale` | moves the view |
@@ -76,22 +84,28 @@ when something is missing: foundry-test quotes a macro's notifications when it r
 ## Writing the checks
 
 - Take the checks from the change's own list (a follow-up document's "Checks to make", a PR's test plan). One
-  station per subject, labelled with a Drawing.
-- Isolate the subject. Hide every other light, token or effect whose look could be mistaken for the one under
-  check; a spotlight's wedge beside a pillar reads as a directional light's shadow. Use `baseline` to show them
-  again.
+  scene per subject, holding only what its checks need.
+- One check, one thing to verify. Split a check whose `pass` needs two looks. "Moves smoothly", "looks right" and "as
+  before" can't be answered: name the place and what is there.
+- When a number decides, or the difference is too faint to see, give a button that reads it and state the limit in
+  `pass` ("55 frames a second or more").
+- Read the code before writing `pass`. A check that expects what the code never does fails for ever.
+- Name only what shows. Walls and light icons are invisible on the token layer the panel uses: outline or label them
+  with a Drawing (`interface: true`).
+- Isolate the subject. Leave out every other light, token or effect whose look could be mistaken for the one under
+  check; a spotlight's wedge beside a pillar reads as a directional light's shadow.
 - Make the subject reach what the check names: a lamp's radius must cover the pillar whose shadow it asks about.
 - Frame it clear of the panel and the hotbar. The panel is 460 px wide at the top left (x 120 to 580 at 1440 px);
   the hotbar covers the bottom 150 px. Pan so the subject sits right of centre.
-- Pair a look with its comparison (feature on, then off) and say in `text` how the two differ.
-- End with a check that puts everything back: every setting the checks switched, doors, hidden documents.
+- Keep a comparison (feature on, then off) in one scene, at one view.
+- Set every world setting a check depends on in its `setup`; the panel puts the person's own values back afterwards.
 - Give a door check `hold` long enough for the swing.
 
 ## Before handing it over
 
 Run `npx foundry-test record <macro>` and look at frames from each chapter
-(`ffmpeg -ss <t> -i run.mp4 -frames:v 1 f.png`). A check whose frame does not show what its `text` says is a
+(`ffmpeg -ss <t> -i run.mp4 -frames:v 1 f.png`). A check whose frame does not show what its `pass` says is a
 check to fix before a person spends time on it. Then start `guide` for the person and give them the join URL.
 
-When they are done, read `guide --report --port <n>`, and for each Looks different, reproduce the look, measure it
+When they are done, read `guide --report`, and for each fail, reproduce the look, measure it
 where you can (pixel brightness in a region, a feature's `diagnose()`), and report the cause with the evidence.
