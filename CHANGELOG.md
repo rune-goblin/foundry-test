@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.1
+- A check's buttons are smaller, at 14 px with no fill, so they sit in line with the text.
+
 ## 0.8.0
 - **A check has buttons for what the person does.** `press: [{ label, actions, back }]` puts a labelled button in the panel for each action; with `back` the button toggles between two states. New actions: `close` shuts the windows the check opened, and `field` sets a field in one of them.
 - "Run again" is "Run test" and sits under what the panel just did.
