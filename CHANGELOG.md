@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.2
+- The checks panel sets no text smaller than 14 px.
+
 ## 0.7.1
 - `buildScene` answers once the page shows the test's first scene. In a world whose active scene was already that one, the page stayed on the last scene built, and Start began there.
 - The panel's Start button says what it does: it starts the checks of the scene in view.
