@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0
+- **The panel lists every module's tests.** Its list has an **All tests** button: the tests in the world and in the compendiums of all active modules, grouped by module. Choosing one imports it when the world has none of its scenes, and opens it. A test needs no registration; a compendium scene that carries checks is enough.
+- **Several modules can ship the panel.** Each copy offers itself at startup and the newest one runs for all of them, so two never open over each other. `install(module)` replaces `install()`: call it as the module loads, with the module's id.
+- `foundry-test panel --out <dir>` copies the panel into a module, and the `guided-test` skill has a guide to shipping tests (`references/shipping.md`).
+- A module that ships the panel gets an **Open test scenes** button in its settings. `running()` in `copies.js` gives other code `browse()`, `tests()` and `openTest(entry)`.
+- Going from a test that changed settings to another test keeps the second one through the reload. Before, the reload landed on the active scene.
+
 ## 0.8.1
 - A check's buttons are smaller, at 14 px with no fill, so they sit in line with the text.
 

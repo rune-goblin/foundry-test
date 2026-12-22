@@ -10,4 +10,4 @@ const api = {
 };
 
 Hooks.once("init", () => { game.modules.get(FLAG).api = api; });
-install();
+install(FLAG);

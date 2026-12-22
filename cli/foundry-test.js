@@ -3,6 +3,7 @@ import { createWorld } from '../src/create-world.js';
 import { exportTests, guide, guideReport, record } from '../src/guide.js';
 import { assertNoInstance, describeInstance, readInstance, stopInstance, usersOnline } from '../src/instance.js';
 import { openFoundry } from '../src/open.js';
+import { copyPanel } from '../src/panel.js';
 import { setupTestData } from '../src/setup.js';
 import { startFoundry } from '../src/start.js';
 
@@ -23,6 +24,7 @@ const USAGE = `Usage: foundry-test <command>
                           Print every guided test's answers, notes and state as JSON
   export <macro...> --out <dir>
                           Write guided tests' scenes as compendium source for foundryvtt-cli
+  panel --out <dir>       Copy the checks panel into a module that ships its guided tests
   record <macro> [--out <file>] [--hold <s>] [--port <n>]
                           Film a guided test from start to finish as an MP4 with a chapter per check
   create-world [--system <id>] [--replace]
@@ -72,6 +74,9 @@ try {
     console.log(JSON.stringify(await guideReport({ port: number('port') }), null, 2));
   } else if (command === 'guide') {
     process.exitCode = await guide({ macro: macroArg(), only: option('only'), port: number('port'), browser: !args.includes('--no-browser') });
+  } else if (command === 'panel') {
+    if (!option('out')) throw new Error('panel needs --out <dir>');
+    copyPanel(option('out'));
   } else if (command === 'export') {
     const macros = args.slice(0, args.findIndex((a) => a.startsWith('--')));
     if (!macros.length || !option('out')) throw new Error('export needs the check macros, then --out <dir>');

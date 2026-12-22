@@ -1,8 +1,13 @@
-import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GUIDED_TEST_DIR, GUIDED_TEST_ID, chapterFile } from '../src/guided.js';
 import { sourceFiles, stableId } from '../src/export.js';
-import { FLAG, checksOf, entriesOf, shown, splitKey, stateRows, tally, testProblems, testScenes } from '../module/scripts/steps.js';
+import { copyPanel } from '../src/panel.js';
+import { offer, running } from '../module/scripts/copies.js';
+import { FLAG, checksOf, entriesOf, shortName, shown, splitKey, stateRows, tally, testProblems, testScenes, testsAt } from '../module/scripts/steps.js';
+import { VERSION } from '../module/scripts/version.js';
 
 const scene = (name, checks) => ({ name, flags: checks ? { [FLAG]: { checks } } : {} });
 const door = scene('Door', { test: 'Step 6', key: 'door', order: 1, steps: [{ title: 'Shut' }, { title: 'Open' }], results: { 0: 'pass', 1: 'fail' } });
@@ -54,6 +59,59 @@ describe('the guided-test module', () => {
     const rows = stateRows({ foundry: '14.371', modules: { penumbra: '0.55.0' }, settings: { 'penumbra.spot.enabled': true, list: [1] }, calls: { 'penumbra:status': { big: true } } });
     expect(rows).toEqual([['foundry', '14.371'], ['penumbra', '0.55.0'], ['penumbra.spot.enabled', 'true'], ['list', '[1]']]);
   });
+});
+
+describe('testsAt', () => {
+  const of = (id, test, order = 0) => ({ id, flags: { [FLAG]: { checks: { test, order } } } });
+  const packs = [
+    { pack: 'penumbra.checks', module: 'Penumbra', scenes: [of('p2', 'Penumbra – Mist', 1), of('p1', 'Penumbra – Mist'), of('p3', 'Penumbra – Bounce')] },
+    { pack: 'maps.scenes', module: 'Maps', scenes: [{ id: 'm1', flags: {} }] },
+    { pack: 'doors.checks', module: 'Doors', scenes: [of('d1', 'Doors – All')] },
+  ];
+
+  it("lists every module's tests by module and name, then the world's own", () => {
+    const list = testsAt([of('w1', 'Draft'), { id: 'plain', flags: {} }], packs);
+    expect(list.map((t) => [t.module, shortName(t), t.pack, t.inWorld, t.scenes.map((s) => s.id)])).toEqual([
+      ['Doors', 'All', 'doors.checks', false, ['d1']],
+      ['Penumbra', 'Bounce', 'penumbra.checks', false, ['p3']],
+      ['Penumbra', 'Mist', 'penumbra.checks', false, ['p1', 'p2']],
+      [null, 'Draft', null, true, ['w1']],
+    ]);
+    expect(testsAt([], [])).toEqual([]);
+  });
+
+  it("puts a test's scenes in the world ahead of the compendium's, under the same module", () => {
+    const mist = testsAt([of('w1', 'Penumbra – Mist')], packs).find((t) => t.test === 'Penumbra – Mist');
+    expect(mist).toMatchObject({ module: 'Penumbra', inWorld: true, scenes: [{ id: 'w1' }] });
+  });
+});
+
+describe('several copies of the panel', () => {
+  afterEach(() => { vi.unstubAllGlobals(); delete globalThis[Symbol.for(FLAG)]; });
+
+  const startWith = (...versions) => {
+    const setup = [], started = [];
+    vi.stubGlobal('Hooks', { once: (name, fn) => setup.push([name, fn]) });
+    vi.stubGlobal('foundry', { utils: { isNewerVersion: (a, b) => a.localeCompare(b, 'en', { numeric: true }) > 0 } });
+    versions.forEach((version, i) => offer(version, () => { started.push(i); return { from: i }; }));
+    expect(setup.map(([name]) => name)).toEqual(['setup']);
+    setup[0][1]();
+    return { started, running: running() };
+  };
+
+  it('starts the newest one only', () => expect(startWith('0.9.0', '0.10.0', '0.9.1')).toEqual({ started: [1], running: { from: 1 } }));
+  it('starts the first of equals', () => expect(startWith('0.9.0', '0.9.0')).toEqual({ started: [0], running: { from: 0 } }));
+
+  it("knows its own version, the package's", () => {
+    for (const path of ['package.json', 'module/module.json']) expect(JSON.parse(readFileSync(path, 'utf8')).version, path).toBe(VERSION);
+  });
+});
+
+it("copies the panel for a module that ships it, without the Guided Test module's entry", () => {
+  const out = mkdtempSync(join(tmpdir(), 'panel-'));
+  copyPanel(out);
+  expect(['scripts/panel.js', 'styles/guided-test.css', 'lang/en.json', 'scripts/guided-test.js', 'module.json'].map((f) => existsSync(join(out, f)))).toEqual([true, true, true, false, false]);
+  rmSync(out, { recursive: true });
 });
 
 describe('chapterFile', () => {

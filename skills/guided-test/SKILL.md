@@ -5,6 +5,8 @@ description: >-
   sets the scene up for each check, and records their answers. Use whenever the user asks for a guided test,
   a walkthrough, checks to make in Foundry, a visual check of a change the automated tests cannot judge, or a
   video of such a run, and when a change lists things to look at in Foundry (a follow-up's "Checks to make").
+  Also use to ship guided tests with a module: a test-scenes compendium, the checks panel inside the module, or the
+  list of every module's tests.
 ---
 
 # Guided tests
@@ -15,7 +17,8 @@ Test module into every test data path and turns it on, and that module opens the
 a scene. The panel lists every check of the test; its Start, arrows and list open the check's scene and set it up from
 data. It says what it did, where to look, what passes and what fails, and records Pass or Fail with a note for each check.
 It can't be closed while its scene is on view: Escape folds it to its title bar, and a double-click on the bar opens it
-again. Leaving the test's scenes, or Reset, puts back every setting the checks changed.
+again. **All tests** in its list shows the tests of every active module, in the world or in a compendium, and opens the one
+you choose. Leaving the test's scenes, or Reset, puts back every setting the checks changed.
 
 ## Commands
 
@@ -25,6 +28,7 @@ npx foundry-test guide <macro> --only <scene key>             # builds one scene
 npx foundry-test guide --report                               # every guided test's answers, notes and state, as JSON
 npx foundry-test record <macro> [--out x.mp4] [--hold <s>]    # films the whole run, one chapter per check
 npx foundry-test export <macro...> --out <dir>                # the scenes as compendium source for foundryvtt-cli
+npx foundry-test panel --out <dir>                            # the checks panel, for a module that ships its tests
 ```
 
 One Foundry and one tab serve every test. The first `guide` boots the repo's test Foundry (in the background, as `open`
@@ -33,6 +37,8 @@ Foundry, builds as the Assistant GM in a hidden browser, makes the test's first 
 tab, which picks up new module code too. `--port <n>` names another Foundry. `record` and `export` boot their own, so
 stop the shared one first (`npx foundry-test stop`), when the person is done with it. `record` needs ffmpeg for MP4
 with chapters (WebM without); each check is held for its `hold` seconds, default 6.
+
+A module can ship its tests to users as a compendium with this panel: `references/shipping.md` has the setup.
 
 ## The macro
 

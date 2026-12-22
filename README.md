@@ -41,6 +41,7 @@ Build the shared test world once per machine with `npx foundry-test create-world
 - `foundry-test open [--no-browser]`: boot the test Foundry on a free port and open its join page, for you and an agent to look at the same world. You join as Gamemaster, the agent as Assistant. No user has a password; Return to Setup takes the administrator password `password`.
 - `foundry-test guide <macro> [--only <scene>] [--port <n>] [--no-browser]`: a guided test. Runs a check macro that builds a folder of scenes, one for each subject, and makes the first one active; the Guided Test module's checks panel walks you through every check and records your answers. It uses the repo's running test Foundry and reloads the tab open on it, or boots one as `open` does. `--only` builds one scene again and keeps the answers on the others. `guide --report` prints the answers as JSON.
 - `foundry-test export <macro...> --out <dir>`: writes guided tests' scenes as compendium source for foundryvtt-cli.
+- `foundry-test panel --out <dir>`: copies the checks panel into a module that ships its guided tests. `skills/guided-test/references/shipping.md` has the setup; several modules can ship it, and the newest copy runs.
 - `foundry-test record <macro> [--out <file>] [--hold <s>] [--port <n>]`: films a guided test from start to finish in a GPU-backed headless Chromium, as an MP4 with a chapter per check (ffmpeg needed; WebM without).
 - The Guided Test module (`module/`, id `guided-test`) is linked into every test data path and turned on by global setup, `guide` and `record`. Its `api.build` makes a test's scenes, and each opens the checks panel for a GM. The `guided-test` skill describes the macro and how to write a check.
 - Helpers: `ensureModulesActive`, `buildScene`, `readReports`, `joinWorld`, `joinAsFirstGm`, `joinAsFirstPlayer`, `joinAsAssistant`, `waitForActiveWorld`, `waitForGameReady`, `waitForModuleActive`, `hideNotifications`, `readManifest`, `moduleId`.
@@ -55,7 +56,7 @@ The repo is its own marketplace, `foundry-test`, holding one plugin, `foundry`, 
 
 - `foundry-module`: v14 APIs and the no-v1 rules; its TypeScript, Svelte and Vite rules apply only to template-built modules.
 - `foundry-testing`: the test tiers, the harness, the e2e conventions.
-- `guided-test`: check scenes for a person to work through, and how to run, film and read them.
+- `guided-test`: check scenes for a person to work through, and how to run, film and read them, and how a module ships them.
 - `foundry-pf2e`: an add-on for PF2e modules.
 
 A module enables it for everyone who opens the repo in Claude Code through `.claude/settings.json`:
