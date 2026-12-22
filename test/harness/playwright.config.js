@@ -7,7 +7,7 @@ process.chdir(fileURLToPath(new URL('./module/', import.meta.url)));
 
 export default defineFoundryConfig({
   testDir: '..',
-  testMatch: 'harness.spec.js',
+  testMatch: ['harness.spec.js', 'redraw.spec.js'],
   reporter: 'list',
   outputDir: fileURLToPath(new URL('../../node_modules/.harness-results', import.meta.url)),
   webServer: {

@@ -73,6 +73,12 @@ export async function recordGuidedTest({ base, macro, out, logIn, hold = 6, log 
       await settle(page, `${step.label} · ${step.title}`);
       log(`   ${i + 1}/${steps.length} ${step.title}${reload ? ' (reloaded)' : ''}`);
       await page.waitForTimeout((step.hold ?? hold) * 1000);
+      const presses = panel.locator('.gt-press');
+      for (let n = 0; n < await presses.count(); n++) {
+        await presses.nth(n).click();
+        await settle(page, `${step.label} · ${step.title}`);
+        await page.waitForTimeout((step.hold ?? hold) * 1000);
+      }
     }
 
     const end = at();

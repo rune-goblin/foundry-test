@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0
+- **"Run test" shows only on a check with no buttons of its own.** A check with `press` or `run` names each action on its button ("Open the door"). A check whose setup runs a sequence keeps "Run test".
+- `record` presses each of a check's `press` buttons once and holds after each, so the film shows what they do.
+- **The panel no longer flashes.** A redraw changes only what differs and keeps every other element, and the "Working…" line is gone.
+- A `field` button opens its window again when the person has closed or saved it. Before, it failed with "Cannot read properties of null".
+
 ## 0.9.0
 - **The panel lists every module's tests.** Its list has an **All tests** button: the tests in the world and in the compendiums of all active modules, grouped by module. Choosing one imports it when the world has none of its scenes, and opens it. A test needs no registration; a compendium scene that carries checks is enough.
 - **Several modules can ship the panel.** Each copy offers itself at startup and the newest one runs for all of them, so two never open over each other. `install(module)` replaces `install()`: call it as the module loads, with the module's id.

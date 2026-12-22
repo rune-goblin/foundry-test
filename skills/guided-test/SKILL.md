@@ -65,7 +65,7 @@ return game.modules.get("guided-test").api.build({
   states, add `back: { label, actions }`: the button then offers the way back, so the person flips between the two
   and compares. The actions are the ones `setup` takes, with `{ do: "close" }` (close the windows the check opened,
   unsaved) and `{ do: "field", name, value }` (set a field of an opened window as an edit would).
-- "Run test" under "What the panel just did" sets the check up again from the start.
+- "Run test" sets the check up again from the start. It shows only on a check with no `press` and no `run`: use it for a setup that runs several actions in sequence, and give any other check a button that names its action. Every button must do something visible each time it is pressed.
 - `run`: buttons for anything the person would otherwise type into the console or chat,
   `[{ label, js }]`. `js` is the body of an async function, run as a macro runs; its return value (or the error it
   throws) shows under the button and goes in the report as the check's `outputs`. Never ask the person to type a

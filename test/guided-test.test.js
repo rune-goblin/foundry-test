@@ -6,7 +6,7 @@ import { GUIDED_TEST_DIR, GUIDED_TEST_ID, chapterFile } from '../src/guided.js';
 import { sourceFiles, stableId } from '../src/export.js';
 import { copyPanel } from '../src/panel.js';
 import { offer, running } from '../module/scripts/copies.js';
-import { FLAG, checksOf, entriesOf, shortName, shown, splitKey, stateRows, tally, testProblems, testScenes, testsAt } from '../module/scripts/steps.js';
+import { FLAG, checksOf, entriesOf, needsRunTest, shortName, shown, splitKey, stateRows, tally, testProblems, testScenes, testsAt } from '../module/scripts/steps.js';
 import { VERSION } from '../module/scripts/version.js';
 
 const scene = (name, checks) => ({ name, flags: checks ? { [FLAG]: { checks } } : {} });
@@ -48,6 +48,10 @@ describe('the guided-test module', () => {
     expect(testProblems([{ key: 'door', steps: [{ ...whole, press: [{ ...open, back: { label: 'Shut the door', actions: [] } }] }] }])).toEqual([]);
     expect(testProblems([{ key: 'door', steps: [{ ...whole, press: [{ ...open, back: { label: 'Shut the door' } }] }] }]))
       .toEqual(['"door" check 1 (Shut) lacks a label and actions on every press button']);
+  });
+
+  it('offers Run test only on a check with no buttons of its own', () => {
+    expect([{}, { press: [], run: [] }, { press: [{ label: 'Open the door' }] }, { run: [{ label: 'Walk north' }] }].map(needsRunTest)).toEqual([true, true, false, false]);
   });
 
   it('reads a setting key as its module, then the setting', () => {
