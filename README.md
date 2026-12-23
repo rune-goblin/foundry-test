@@ -8,7 +8,7 @@ Add it to a module's devDependencies with Playwright:
 
 ```json
 "devDependencies": {
-  "foundry-test": "github:rune-goblin/foundry-test#0.12.0",
+  "foundry-test": "github:rune-goblin/foundry-test#0.12.1",
   "@playwright/test": "^1.61.0"
 }
 ```

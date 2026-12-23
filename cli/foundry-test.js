@@ -4,7 +4,7 @@ import { exportTests, guide, guideReport, record } from '../src/guide.js';
 import { assertNoInstance, describeInstance, readInstance, stopInstance, usersOnline } from '../src/instance.js';
 import { migrate } from '../src/migrate.js';
 import { openFoundry } from '../src/open.js';
-import { copyPanel } from '../src/panel.js';
+import { copyPanel, panelEntries } from '../src/panel.js';
 import { setupTestData } from '../src/setup.js';
 import { startFoundry } from '../src/start.js';
 
@@ -80,6 +80,8 @@ try {
   } else if (command === 'panel') {
     if (!option('out')) throw new Error('panel needs --out <dir>');
     copyPanel(option('out'));
+    const entries = panelEntries();
+    if (entries.length) console.log(`⚠️  The panel loads its own styles and text. Delete these from module.json's styles and languages: ${entries.join(', ')}`);
   } else if (command === 'migrate') {
     if (!args.length) throw new Error('migrate needs the check macros and the browser tests, or their folders, such as test/scenes test/e2e');
     console.log(migrate(args));

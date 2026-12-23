@@ -2,9 +2,8 @@
   const { api } = game.modules.get("guided-test");
   const FLAG = "guided-test";
 
-  // A module that ships the panel loads its own copy of this stylesheet later, which hides edits to the one here.
-  const shipsPanel = m => m.active && m.id !== FLAG && [...m.styles].some(({ src }) => src.endsWith("/guided-test.css"));
-  const copies = game.modules.filter(shipsPanel).map(m => m.id);
+  // Another module's copy of the panel may run in place of this one, which hides edits here.
+  const copies = game.modules.filter(m => m.active && m.id !== FLAG).map(m => m.id);
   if (copies.length) {
     const active = game.settings.get("core", "moduleConfiguration");
     await game.settings.set("core", "moduleConfiguration", { ...active, ...Object.fromEntries(copies.map(id => [id, false])) });

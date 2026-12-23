@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.1
+- **The panel is self-contained.** It loads its own stylesheet and holds its own text, and removes the stylesheet of any other copy in the world. Before, every module's copy loaded its styles and text through its manifest, so with two versions in one world the older one restyled and reworded the newer: check titles ran down a narrow column in Penumbra 2.4.0 beside Slow Doors 2.0.1.
+- **A module that ships the panel names none of its files but the entry.** Delete `checks/panel/styles/guided-test.css` from `styles` and `checks/panel/lang/en.json` from `languages` in `module.json`; the language file is gone, and Foundry refuses a manifest that names a missing file. `foundry-test panel` lists the entries to delete.
+
 ## 0.12.0
 - **A pass can have a note.** **Pass with note** stands under Pass, as **Fail with note** does under Fail. Each answer keeps its own note: a check that changes from Fail to Pass leaves the failure's note behind, and shows it again if it fails again.
 - **Export results** on the results page and in the window's ⋮ menu saves the report as a JSON file, the same text **Copy results** copies. Paste either into a Claude session, or attach the file.

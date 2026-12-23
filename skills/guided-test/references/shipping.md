@@ -4,7 +4,8 @@ A module can ship its guided tests as a Scene compendium, with the checks panel 
 it, and the panel opens. Penumbra and Slow Doors both do this: read their `checks/` folders for a working copy.
 
 Several modules can ship the panel. Every copy offers itself at startup and the newest one runs for all of them, and its
-**Test library** holds the tests of every active module. A module never checks for another module's panel.
+**Test library** holds the tests of every active module. A module never checks for another module's panel. The panel is
+self-contained: it loads its own styles and text, and drops every other copy's, so a module uses the panel and never styles it.
 
 ## Files
 
@@ -45,8 +46,6 @@ Call `install` as the module loads: at `init` or later is too late for the choic
 
    ```json
    "esmodules": ["checks/index.js"],
-   "styles": ["checks/panel/styles/guided-test.css"],
-   "languages": [{ "lang": "en", "name": "English", "path": "checks/panel/lang/en.json" }],
    "packs": [{ "name": "check-scenes", "label": "My Module Test Scenes", "path": "packs/check-scenes", "type": "Scene",
      "ownership": { "PLAYER": "NONE", "ASSISTANT": "OWNER" } }]
    ```
@@ -81,7 +80,7 @@ the test when the world has none of its scenes and shows it. Penumbra's performa
 
 Older tests still run in the new panel. To move a module's tests to its fields:
 
-1. Install the new foundry-test: `npm install --save-dev github:rune-goblin/foundry-test#<version>`. Pin a release tag, such as `#0.12.0`.
+1. Install the new foundry-test: `npm install --save-dev github:rune-goblin/foundry-test#<version>`. Pin a release tag, such as `#0.12.1`.
 2. `npx foundry-test migrate test/scenes test/e2e`. It renames `did` to `conditions` and `look` to `expect` in the check
    macros, and lists each renamed field and each browser test that names a part of the older panel. Keep the list: a second
    run finds no field to rename.
@@ -89,6 +88,11 @@ Older tests still run in the new panel. To move a module's tests to its fields:
    south of the wall." becomes "The floor south of the wall is black." Shorten `pass` and `fail` where they now repeat `expect`.
 4. Correct the browser tests, and the button's name in the README: "Open test scenes" is now "Open test library".
 5. Rebuild, as below, then run the unit and browser tests.
+
+## Moving to 0.12.1
+
+The panel loads its own styles and text. In `module.json`, delete `checks/panel/styles/guided-test.css` from `styles` and
+`checks/panel/lang/en.json` from `languages`: the second file is gone, and Foundry refuses a manifest that names a missing file.
 
 ## Rebuild
 

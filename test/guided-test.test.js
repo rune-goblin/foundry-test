@@ -1,12 +1,13 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GUIDED_TEST_DIR, GUIDED_TEST_ID, chapterFile } from '../src/guided.js';
 import { sourceFiles, stableId } from '../src/export.js';
-import { copyPanel } from '../src/panel.js';
+import { copyPanel, panelEntries } from '../src/panel.js';
 import { holdPanel, offer, panelHeld, running } from '../module/scripts/copies.js';
 import { FLAG, checksOf, entriesOf, noteOf, plays, shortName, shown, splitKey, stateRows, tally, testProblems, testScenes, testsAt } from '../module/scripts/steps.js';
+import { L } from '../module/scripts/strings.js';
 import { reportText } from '../module/scripts/report.js';
 import { VERSION } from '../module/scripts/version.js';
 
@@ -152,8 +153,27 @@ describe('several copies of the panel', () => {
 it("copies the panel for a module that ships it, without the Guided Test module's entry", () => {
   const out = mkdtempSync(join(tmpdir(), 'panel-'));
   copyPanel(out);
-  expect(['scripts/panel.js', 'styles/guided-test.css', 'lang/en.json', 'scripts/guided-test.js', 'module.json'].map((f) => existsSync(join(out, f)))).toEqual([true, true, true, false, false]);
+  expect(['scripts/panel.js', 'styles/guided-test.css', 'scripts/guided-test.js', 'module.json'].map((f) => existsSync(join(out, f)))).toEqual([true, true, false, false]);
   rmSync(out, { recursive: true });
+});
+
+it("needs nothing from a manifest, and finds what an older one still names", () => {
+  expect(JSON.parse(readFileSync(`${GUIDED_TEST_DIR}/module.json`, 'utf8'))).not.toHaveProperty('styles');
+  const root = mkdtempSync(join(tmpdir(), 'manifest-'));
+  writeFileSync(join(root, 'module.json'), JSON.stringify({
+    styles: ['styles/mine.css', { src: 'checks/panel/styles/guided-test.css', layer: 'modules' }], languages: [{ path: 'lang/en.json' }, { path: 'checks/panel/lang/en.json' }],
+  }));
+  expect(panelEntries(root)).toEqual(['checks/panel/styles/guided-test.css', 'checks/panel/lang/en.json']);
+  rmSync(root, { recursive: true });
+});
+
+it("has its own text for every key, with values filled in", () => {
+  const panel = readFileSync(`${GUIDED_TEST_DIR}/scripts/panel.js`, 'utf8');
+  const keys = [...panel.matchAll(/(?:\bL|\bbutton|\bcriterion|\breload|\barrow)\("(\w+)"/g)].map(([, key]) => key);
+  expect(keys.length).toBeGreaterThan(30);
+  for (const key of keys) expect(L(key), key).toBeTruthy();
+  expect(panel).not.toContain('i18n');
+  expect(L('Checks', { count: 3 })).toBe('3 checks');
 });
 
 describe('chapterFile', () => {
