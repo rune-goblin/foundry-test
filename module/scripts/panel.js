@@ -200,7 +200,7 @@ function testDock(app) {
   ]));
 }
 
-/** The check's initial conditions: the footer's first row, opening upward over the card. */
+/** The check's initial conditions: the footer's first row, a drawer that slides up over the card. */
 function conditions(app, entry) {
   const drawer = el("details", { className: "gt-drawer" }, [
     el("summary", { textContent: L("State") }),
@@ -210,7 +210,7 @@ function conditions(app, entry) {
       return failAndNote(app, entry, L("ConditionsNote"));
     }, { className: "gt-small gt-wrong" }),
   ]);
-  return drawer;
+  return el("div", { className: "gt-drawer-slot" }, [drawer]);
 }
 
 /** The foot of a check, always in view: when to fail and when to pass, each over its button. */
