@@ -121,7 +121,10 @@ when something is missing: foundry-test quotes a macro's notifications when it r
 - Frame it clear of the panel and the hotbar. The panel is 520 px wide at the top left (x 120 to 640 at 1440 px);
   the hotbar covers the bottom 150 px. Pan so the subject sits right of centre.
 - Keep a comparison (feature on, then off) in one scene, at one view.
-- Set every world setting a check depends on in its `setup`; the panel puts the person's own values back afterwards.
+- Set every world setting a check depends on in its `baseline` or `setup`, features that are on by default included: they are part of
+  its initial conditions, and another test or the person may have switched one off. The macro's own switches do not count, for they run
+  once, when the test is built, and never for a test imported from a compendium. The panel puts the person's own values back afterwards.
+  Before handing a test over, switch the module's features off, open the test and see that its first check still shows what it should.
 - Give a door check `hold` long enough for the swing.
 
 ## Before handing it over
