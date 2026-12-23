@@ -113,7 +113,7 @@ export function exportTests({ macros, out, root = process.cwd(), env = process.e
     await logIn(page);
     const files = [];
     for (const macro of macros) {
-      const made = await buildScene(page, resolve(root, macro));
+      const made = await buildScene(page, resolve(root, macro), { silent: true });
       files.push(...sourceFiles(await readTestScenes(page, made)));
       log(describeBuilt(made));
     }

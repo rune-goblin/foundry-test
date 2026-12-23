@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GUIDED_TEST_DIR, GUIDED_TEST_ID, chapterFile } from '../src/guided.js';
 import { sourceFiles, stableId } from '../src/export.js';
 import { copyPanel } from '../src/panel.js';
-import { offer, running } from '../module/scripts/copies.js';
+import { holdPanel, offer, panelHeld, running } from '../module/scripts/copies.js';
 import { FLAG, checksOf, entriesOf, noteOf, plays, shortName, shown, splitKey, stateRows, tally, testProblems, testScenes, testsAt } from '../module/scripts/steps.js';
 import { VERSION } from '../module/scripts/version.js';
 
@@ -118,6 +118,16 @@ describe('several copies of the panel', () => {
   };
 
   it('starts the newest one only', () => expect(startWith('0.9.0', '0.10.0', '0.9.1')).toEqual({ started: [1], running: { from: 1 } }));
+  it('follows the canvas again once the outermost hold ends, after a failure too', async () => {
+    startWith('0.11.1');
+    const looks = [];
+    running().sync = () => { looks.push(panelHeld()); };
+    await holdPanel(() => holdPanel(() => expect(panelHeld()).toBe(true)));
+    expect(looks).toEqual([true, false]);
+    await expect(holdPanel(() => { throw new Error('no scene'); })).rejects.toThrow('no scene');
+    expect([looks.length, panelHeld()]).toEqual([3, false]);
+  });
+
   it('starts the first of equals', () => expect(startWith('0.9.0', '0.9.0')).toEqual({ started: [0], running: { from: 0 } }));
 
   it("knows its own version, the package's", () => {

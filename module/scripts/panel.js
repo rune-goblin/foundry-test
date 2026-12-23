@@ -3,7 +3,7 @@ import { FLAG, answerOf, checksOf, conditionsOf, entriesOf, noteOf, plays, short
 import { keptSettings, needsReload, perform, putSettingsBack, setUp, switchForReload } from "./actions.js";
 import { viewScene } from "./build.js";
 import { tests, viewTest } from "./browse.js";
-import { offer, running } from "./copies.js";
+import { offer, running, panelHeld } from "./copies.js";
 import { VERSION } from "./version.js";
 import { checkState, report, reports } from "./report.js";
 
@@ -478,7 +478,14 @@ function panelClass() {
         ui.notifications.error(`${L("ShowFailed")} ${err.message}`);
       }
       this.busy = false;
+      // `arrived` ignores a scene the GM opens during the work. A page about to reload is on its way to the check's scene.
+      if (!sessionStorage.getItem(RESUME)) this.forgetOther();
       await this.render();
+    }
+
+    /** Drop the check on show when the canvas holds another scene: it no longer describes what the GM sees. */
+    forgetOther() {
+      if (this.at?.key !== checksOf(canvas.scene)?.key) this.at = null;
     }
 
     async show({ scene, key, index }) {
@@ -559,10 +566,10 @@ function panelClass() {
       });
     }
 
-    /** The GM opened another of the test's scenes by hand: the check on show no longer describes the canvas. */
+    /** The GM opened another of the test's scenes by hand. */
     async arrived() {
       if (this.busy) return;
-      if (this.at?.key !== checksOf(canvas.scene).key) this.at = null;
+      this.forgetOther();
       await this.render();
     }
 
@@ -655,7 +662,7 @@ async function resume() {
 }
 
 async function sync() {
-  if (!game.user.isGM || await resume()) return;
+  if (!game.user.isGM || panelHeld() || await resume()) return;
   const test = testOf(canvas.scene);
   const kept = keptSettings();
   // The reload would land on the active scene: this keeps the test that was chosen.
@@ -721,7 +728,7 @@ function start() {
     // While a first scene is still loading, canvasReady does this.
     if (canvas.ready || !game.scenes.viewed) sync();
   });
-  return { browse, tests, openTest };
+  return { browse, tests, openTest, sync };
 }
 
 /** The settings window opens a menu by rendering its class. */

@@ -10,10 +10,11 @@ export const GPU_ARGS = process.platform === 'darwin' ? ['--use-angle=metal', '-
 
 export const launchBrowser = () => chromium.launch({ args: GPU_ARGS });
 
-/** Run a macro's source on the page, with the notifications it raised. `only` names the one scene to build. */
-const runMacro = (page, source, only) => page.evaluate(async ([text, flag, key]) => {
+/** Run a macro's source on the page, with the notifications it raised. `only` names the one scene to build; `silent` keeps the panel shut. */
+const runMacro = (page, source, { only, silent }) => page.evaluate(async ([text, flag, key, quiet]) => {
   const { api } = window.game.modules.get(flag);
   api.only = key;
+  if (quiet) api.silence();
   const notes = window.ui.notifications;
   const said = [];
   const notify = notes.notify;
@@ -27,21 +28,22 @@ const runMacro = (page, source, only) => page.evaluate(async ([text, flag, key])
     notes.notify = notify;
     api.only = null;
   }
-}, [source, GUIDED_TEST_ID, only]);
+}, [source, GUIDED_TEST_ID, only, silent]);
 
 /**
  * Run a guided test's macro on a GM's page and make its first scene the active one, so every client
  * that joins lands on it. The macro's value is what the Guided Test module's `build` answers. A macro
  * that had to switch on a setting needing a reload answers `{ reload: true }`: the page reloads and
  * the macro runs once more. With `only`, one scene is built again, by its key.
+ * With `silent`, the checks panel stays shut and sets no check up.
  */
-export async function buildScene(page, macroPath, { only = null } = {}) {
+export async function buildScene(page, macroPath, { only = null, silent = false } = {}) {
   const source = readFileSync(macroPath, 'utf8');
-  let { made, said } = await runMacro(page, source, only);
+  let { made, said } = await runMacro(page, source, { only, silent });
   if (made?.reload) {
     await page.reload();
     await page.waitForFunction(() => window.game?.ready === true, undefined, { timeout: 60_000 });
-    ({ made, said } = await runMacro(page, source, only));
+    ({ made, said } = await runMacro(page, source, { only, silent }));
   }
   if (!made?.scene) {
     const raised = said.length ? ` It said:\n  ${said.join('\n  ')}` : '';

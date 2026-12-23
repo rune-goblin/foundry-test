@@ -84,8 +84,8 @@ export interface BuiltGuidedTest {
   scene: string;
   scenes: string[];
 }
-/** Run a guided test's macro on a GM's page and make its first scene the active one. `only` builds one scene again, by its key. */
-export declare function buildScene(page: Page, macroPath: string, options?: { only?: string | null }): Promise<BuiltGuidedTest>;
+/** Run a guided test's macro on a GM's page and make its first scene the active one. `only` builds one scene again, by its key; `silent` keeps the checks panel shut. */
+export declare function buildScene(page: Page, macroPath: string, options?: { only?: string | null; silent?: boolean }): Promise<BuiltGuidedTest>;
 export interface GuidedTestReport {
   test: string;
   state: { foundry: string; system: string; modules: Record<string, string>; settings: Record<string, unknown>; calls: Record<string, unknown> };
