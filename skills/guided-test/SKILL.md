@@ -65,7 +65,7 @@ return game.modules.get("guided-test").api.build({
   of the map is blue." It is the largest text on the card.
 - `pass` and `fail`: short guidance over the two buttons, "The box is blue." and "The box is any other colour." They
   help the person decide and need not cover every case. `build` refuses a check that lacks `title`, `conditions`, `expect`,
-  `pass` or `fail`. (Tests from before 0.11.0 have `look`, the place to look, instead of `expect`, and `did`, what
+  `pass` or `fail`, and a scene with more than thirteen checks. (Tests from before 0.11.0 have `look`, the place to look, instead of `expect`, and `did`, what
   the panel did, instead of `conditions`; both still work.)
 - `you` (optional): what the person does before looking. Leave it out when there is nothing to operate.
 - `press`: a button for each thing the person does in the check, `[{ label, actions }]`, labelled with what it does
@@ -101,12 +101,34 @@ A macro that needs a setting that takes effect on reload sets it and answers `{ 
 and runs it again. Check the module under test is active before reading its settings, and say so in a notification
 when something is missing: foundry-test quotes a macro's notifications when it returns no scene.
 
+## Grouping the checks
+
+Group the checks before writing the macro. A group is a scene: the panel numbers it, heads its checks with its title in the
+menu and the results, and gives it a bar of its own.
+
+1. List every check, then sort them by what they look at: "Moonlight", "Lamps and spotlights", "Bounce".
+2. Give each group three to eight checks. Thirteen, a to m, is the most the panel's bar fits, and `build` refuses a scene with more.
+3. Title each group with its subject in a few words. "More roofs" and "Roofs, part 2" are no subject: find the difference.
+4. Put the groups in the order a person would learn the feature, the plain case first.
+
+Groups can share a map. Write `make` and `data` once and give each scene its own `key`, `title`, `baseline` and `steps`:
+
+```js
+const house = { data, make: buildHouse };
+scenes: [
+  { ...house, key: "moonlight", title: "Moonlight", baseline: [...base, ...only("sun")], steps: moonlight },
+  { ...house, key: "lamps", title: "Lamps and spotlights", baseline: [...base, ...only("lamp")], steps: lamps },
+]
+```
+
+When a change adds checks to a test, sort them into its groups again. Split a group that has grown past eight when it
+holds two subjects, and always before it passes thirteen.
+
 ## Writing the checks
 
 - Take the checks from the change's own list (a follow-up document's "Checks to make", a PR's test plan). One
   scene per subject, holding only what its checks need.
 - Keep each field short enough to read at a glance: a title of six words or fewer, and one or two sentences in `conditions`, `you`, `expect`, `pass` and `fail`.
-- Keep a scene to eight checks or fewer: the panel's bar shares its width between them.
 - One check, one thing to verify. Split a check whose `expect` needs two looks. "Moves smoothly", "looks right" and "as
   before" can't be answered: name the place and what is there.
 - State a fact, never a question of taste. Whether something looks good, natural or smooth is for the person to judge, so no check asks it.

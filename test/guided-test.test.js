@@ -53,6 +53,12 @@ describe('the guided-test module', () => {
       .toEqual(['two scenes share the key "door"', 'a scene has no key', '"door" check 2 (Open) lacks pass, fail, expect, conditions', '"door" has no checks']);
   });
 
+  it('refuses a scene with more checks than the bar fits, a to m', () => {
+    const step = { title: 'Shut', conditions: 'The door is shut.', expect: 'The floor is black.', pass: 'It is black.', fail: 'Light shows.' };
+    expect(testProblems([{ key: 'door', steps: Array(13).fill(step) }])).toEqual([]);
+    expect(testProblems([{ key: 'door', steps: Array(14).fill(step) }])).toEqual(['"door" has 14 checks: sort them into scenes of 13 or fewer, one for each subject']);
+  });
+
   it("refuses a check's button that has no label or no actions, on either side of a toggle", () => {
     const whole = { title: 'Shut', did: 'Shut the door.', look: 'The floor.', pass: 'It is black.', fail: 'Light shows.' };
     const open = { label: 'Open the door', actions: [] };
