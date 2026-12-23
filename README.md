@@ -42,13 +42,18 @@ Build the shared test world once per machine with `npx foundry-test create-world
 - `foundry-test guide <macro> [--only <scene>] [--port <n>] [--no-browser]`: a guided test. Runs a check macro that builds a folder of scenes, one for each subject, and makes the first one active; the Guided Test module's checks panel walks you through every check and records your answers. It uses the repo's running test Foundry and reloads the tab open on it, or boots one as `open` does. `--only` builds one scene again and keeps the answers on the others. `guide --report` prints the answers as JSON.
 - `foundry-test export <macro...> --out <dir>`: writes guided tests' scenes as compendium source for foundryvtt-cli.
 - `foundry-test panel --out <dir>`: copies the checks panel into a module that ships its guided tests. `skills/guided-test/references/shipping.md` has the setup; several modules can ship it, and the newest copy runs.
+- `foundry-test migrate <file|dir...>`: moves guided tests written before 0.11.0 to its field names, and lists the wording and the browser tests that need a person.
 - `foundry-test record <macro> [--out <file>] [--hold <s>] [--port <n>]`: films a guided test from start to finish in a GPU-backed headless Chromium, as an MP4 with a chapter per check (ffmpeg needed; WebM without).
 - The Guided Test module (`module/`, id `guided-test`) is linked into every test data path and turned on by global setup, `guide` and `record`. Its `api.build` makes a test's scenes, and each opens the checks panel for a GM. The `guided-test` skill describes the macro and how to write a check.
 - Helpers: `ensureModulesActive`, `buildScene`, `readReports`, `joinWorld`, `joinAsFirstGm`, `joinAsFirstPlayer`, `joinAsAssistant`, `waitForActiveWorld`, `waitForGameReady`, `waitForModuleActive`, `hideNotifications`, `readManifest`, `moduleId`.
 
-The module id comes from `module.json`. `TEST_FOUNDRY_PORT` (30005), `TEST_WORLD` (`foundry-test`) and `TEST_SYSTEM` (any) choose the port, world and system; `TEST_FOUNDRY_IDLE_MINUTES` (30) sets how long an empty Foundry stays up; `FOUNDRY_DATA` and `FOUNDRY_APP` find your Foundry when it isn't in the usual place. `skills/foundry-testing/references/harness.md` has the details and the failures to expect.
+The module id comes from `module.json`. `TEST_FOUNDRY_PORT` (30005), `TEST_WORLD` (`foundry-test`) and `TEST_SYSTEM` (any) choose the port, world and system; `TEST_FOUNDRY_IDLE_MINUTES` (30) sets how long an empty Foundry stays up; `TEST_FOUNDRY_HOT_RELOAD=1` starts Foundry with hot reload, for modules whose manifest has `flags.hotReload`; `FOUNDRY_DATA` and `FOUNDRY_APP` find your Foundry when it isn't in the usual place. `skills/foundry-testing/references/harness.md` has the details and the failures to expect.
 
 The package is plain JavaScript with `.d.ts` types, because Node does not strip types from files inside `node_modules`. It needs Node 22.18 or later.
+
+## Panel demo
+
+`npm run demo` boots a test Foundry with a guided test that shows every layout of the checks panel. Join as Gamemaster and the panel opens. A save to `module/styles/guided-test.css` restyles the open panel; refresh the page after a change to the panel's scripts or text. `npm run demo:stop` stops it. The macro is `demo/panel-demo-macro.js`.
 
 ## Plugin
 

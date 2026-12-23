@@ -6,7 +6,7 @@ import { GUIDED_TEST_DIR, GUIDED_TEST_ID, chapterFile } from '../src/guided.js';
 import { sourceFiles, stableId } from '../src/export.js';
 import { copyPanel } from '../src/panel.js';
 import { offer, running } from '../module/scripts/copies.js';
-import { FLAG, checksOf, entriesOf, needsRunTest, shortName, shown, splitKey, stateRows, tally, testProblems, testScenes, testsAt } from '../module/scripts/steps.js';
+import { FLAG, checksOf, entriesOf, noteOf, plays, shortName, shown, splitKey, stateRows, tally, testProblems, testScenes, testsAt } from '../module/scripts/steps.js';
 import { VERSION } from '../module/scripts/version.js';
 
 const scene = (name, checks) => ({ name, flags: checks ? { [FLAG]: { checks } } : {} });
@@ -35,11 +35,18 @@ describe('the guided-test module', () => {
     expect(tally(entriesOf(step6))).toEqual({ total: 3, done: 2, failed: 1 });
   });
 
-  it('refuses a check that does not say where to look, what passes and what fails', () => {
-    const whole = { title: 'Shut', did: 'Shut the door.', look: 'The floor south of the door.', pass: 'It is black.', fail: 'Any light shows there.' };
+  it('has a note only on a failure', () => {
+    const noted = scene('Door', { test: 'Step 6', key: 'door', order: 0, steps: [{}, {}, {}, {}], results: { 0: 'fail', 1: 'pass', 3: 'fail' }, notes: { 0: 'Lit', 1: 'Lit', 2: 'Lit' } });
+    expect(entriesOf([noted]).map(noteOf)).toEqual(['Lit', null, null, null]);
+  });
+
+  it('refuses a check that does not say what the person should see, what passes and what fails', () => {
+    const whole = { title: 'Shut', conditions: 'The door is shut.', expect: 'The floor south of the door is black.', pass: 'It is black.', fail: 'Any light shows there.' };
     expect(testProblems([{ key: 'door', steps: [whole] }])).toEqual([]);
-    expect(testProblems([{ key: 'door', steps: [whole, { title: 'Open', did: 'Opened it.', look: 'The floor.' }] }, { key: 'door', steps: [] }, { steps: [whole] }]))
-      .toEqual(['two scenes share the key "door"', 'a scene has no key', '"door" check 2 (Open) lacks pass, fail', '"door" has no checks']);
+    const { expect: _, conditions: __, ...older } = whole;
+    expect(testProblems([{ key: 'door', steps: [{ ...older, did: 'Shut the door.', look: 'The floor.' }] }])).toEqual([]);
+    expect(testProblems([{ key: 'door', steps: [whole, { title: 'Open' }] }, { key: 'door', steps: [] }, { steps: [whole] }]))
+      .toEqual(['two scenes share the key "door"', 'a scene has no key', '"door" check 2 (Open) lacks pass, fail, expect, conditions', '"door" has no checks']);
   });
 
   it("refuses a check's button that has no label or no actions, on either side of a toggle", () => {
@@ -50,8 +57,15 @@ describe('the guided-test module', () => {
       .toEqual(['"door" check 1 (Shut) lacks a label and actions on every press button']);
   });
 
-  it('offers Run test only on a check with no buttons of its own', () => {
-    expect([{}, { press: [], run: [] }, { press: [{ label: 'Open the door' }] }, { run: [{ label: 'Walk north' }] }].map(needsRunTest)).toEqual([true, true, false, false]);
+  it('offers Run test only when the setup swings a door and the check has no buttons of its own', () => {
+    const ds = (state, id = 'door') => ({ do: 'update', type: 'Wall', id, changes: { ds: state } });
+    const paint = { do: 'update', type: 'Drawing', id: 'box', changes: { fillColor: '#ff0000' } };
+    expect(plays([ds(0)], { setup: [ds(1)] })).toBe(true);
+    expect(plays([], { setup: [ds(1), ds(0)] })).toBe(true);
+    expect(plays([ds(0)], { setup: [ds(1)], press: [{ label: 'Shut the door' }] })).toBe(false);
+    expect(plays([ds(0)], { setup: [ds(1)], run: [{ label: 'Walk north' }] })).toBe(false);
+    expect(plays([ds(0)], { setup: [ds(0), ds(1, 'gate')] })).toBe(false);
+    expect(plays([paint], { setup: [paint] })).toBe(false);
   });
 
   it('reads a setting key as its module, then the setting', () => {

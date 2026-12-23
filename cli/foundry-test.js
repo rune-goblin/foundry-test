@@ -2,6 +2,7 @@
 import { createWorld } from '../src/create-world.js';
 import { exportTests, guide, guideReport, record } from '../src/guide.js';
 import { assertNoInstance, describeInstance, readInstance, stopInstance, usersOnline } from '../src/instance.js';
+import { migrate } from '../src/migrate.js';
 import { openFoundry } from '../src/open.js';
 import { copyPanel } from '../src/panel.js';
 import { setupTestData } from '../src/setup.js';
@@ -25,6 +26,8 @@ const USAGE = `Usage: foundry-test <command>
   export <macro...> --out <dir>
                           Write guided tests' scenes as compendium source for foundryvtt-cli
   panel --out <dir>       Copy the checks panel into a module that ships its guided tests
+  migrate <file|dir...>   Move guided tests written before 0.11.0 to its field names, and list the
+                          wording and the browser tests that need a person
   record <macro> [--out <file>] [--hold <s>] [--port <n>]
                           Film a guided test from start to finish as an MP4 with a chapter per check
   create-world [--system <id>] [--replace]
@@ -77,6 +80,9 @@ try {
   } else if (command === 'panel') {
     if (!option('out')) throw new Error('panel needs --out <dir>');
     copyPanel(option('out'));
+  } else if (command === 'migrate') {
+    if (!args.length) throw new Error('migrate needs the check macros and the browser tests, or their folders, such as test/scenes test/e2e');
+    console.log(migrate(args));
   } else if (command === 'export') {
     const macros = args.slice(0, args.findIndex((a) => a.startsWith('--')));
     if (!macros.length || !option('out')) throw new Error('export needs the check macros, then --out <dir>');

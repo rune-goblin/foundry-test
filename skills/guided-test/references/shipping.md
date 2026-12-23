@@ -4,7 +4,7 @@ A module can ship its guided tests as a Scene compendium, with the checks panel 
 it, and the panel opens. Penumbra and Slow Doors both do this: read their `checks/` folders for a working copy.
 
 Several modules can ship the panel. Every copy offers itself at startup and the newest one runs for all of them, and its
-**All tests** list holds the tests of every active module. A module never checks for another module's panel.
+**Test library** holds the tests of every active module. A module never checks for another module's panel.
 
 ## Files
 
@@ -26,7 +26,7 @@ install("my-module");
 ```
 
 Call `install` as the module loads: at `init` or later is too late for the choice of the newest copy. It adds an
-**Open test scenes** button to the module's settings.
+**Open test library** button to the module's settings.
 
 ## Setup
 
@@ -55,7 +55,7 @@ Call `install` as the module loads: at `init` or later is too late for the choic
    `playwright test`.
 6. In the release script, ship `checks/index.js`, `checks/panel` and a pack compiled afresh. The pack in the repo is one
    Foundry may have open or have written to.
-7. Tell users in the README: unpause the game, press **Open test scenes** in the module's settings, choose a test.
+7. Tell users in the README: unpause the game, press **Open test library** in the module's settings, choose a test.
 
 ## Tests
 
@@ -74,8 +74,21 @@ import { running } from "./panel/scripts/copies.js";
 const { browse, tests, openTest } = running();   // from "setup" on
 ```
 
-`browse()` opens the list. `tests()` answers `[{ test, module, pack, inWorld, scenes }]`, and `openTest(entry)` imports
+`browse()` opens the test library. `tests()` answers `[{ test, module, pack, inWorld, scenes }]`, and `openTest(entry)` imports
 the test when the world has none of its scenes and shows it. Penumbra's performance panel uses these for its Tests list.
+
+## Moving to 0.11.0
+
+Older tests still run in the new panel. To move a module's tests to its fields:
+
+1. Install the new foundry-test: `npm install --save-dev github:rune-goblin/foundry-test`, with the tag or commit the module pins.
+2. `npx foundry-test migrate test/scenes test/e2e`. It renames `did` to `conditions` and `look` to `expect` in the check
+   macros, and lists each renamed field and each browser test that names a part of the older panel. Keep the list: a second
+   run finds no field to rename.
+3. Reword every field in the list, by the rules in `SKILL.md`. "Shut the door." becomes "The door is shut.", and "The floor
+   south of the wall." becomes "The floor south of the wall is black." Shorten `pass` and `fail` where they now repeat `expect`.
+4. Correct the browser tests, and the button's name in the README: "Open test scenes" is now "Open test library".
+5. Rebuild, as below, then run the unit and browser tests.
 
 ## Rebuild
 

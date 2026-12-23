@@ -17,6 +17,10 @@ describe('start', () => {
     expect(foundryArgs({ testData: '/t', port: 30005, world: 'w', adminPassword: 'password' }).at(-1)).toBe('--adminPassword=password');
   });
 
+  it('turns on hot reload only when asked', () => {
+    expect(foundryArgs({ testData: '/t', port: 30005, world: 'w', hotReload: true }).at(-1)).toBe('--hotReload');
+  });
+
   it('uses FOUNDRY_APP when it holds main.js', () => {
     const app = mkdtempSync(join(tmpdir(), 'ft-app-'));
     writeFileSync(join(app, 'main.js'), '');

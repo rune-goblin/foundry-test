@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.11.0
+- **The checks panel has a new layout.** It has three pages: the test library, a test's results and a check. A menu beside the title goes to any of them, and the arrows and lettered bar move through a scene's checks. A test without answers opens on its first check.
+- **A check states its expected result.** `expect` replaces `look`, and `conditions` replaces `did`: facts that are true before the person starts, which open from "Initial conditions" at the top of the footer. A **Conditions are wrong** button there fails the check and says why. Older tests still run.
+- **`foundry-test migrate <file|dir...>` moves older tests to the new fields.** It renames them in the check macros, then lists the wording to rewrite and the browser tests that name parts of the older panel. `references/shipping.md` has the steps.
+- "Fail if" and "Pass if" stand over their buttons. **Fail with note** opens a note and waits; Pass and Fail go straight to the next check. Only a failed check has a note.
+- The results page counts passes, failures and unanswered checks, shows each failure's comment, and has **Copy results**, which copies the report as JSON with system information.
+- What a command prints shows under the row of buttons. Buttons, headings and text keep their place when a label changes, a section opens or a scrollbar appears.
+- "Run test" shows only when a check's setup swings a door. Press a check's letter to set it up again.
+- "Open test scenes" in a module's settings is **Open test library**.
+- `npm run demo` opens a guided test that shows every layout of the panel. `TEST_FOUNDRY_HOT_RELOAD=1` starts the test Foundry with hot reload.
+
 ## 0.10.0
 - **"Run test" shows only on a check with no buttons of its own.** A check with `press` or `run` names each action on its button ("Open the door"). A check whose setup runs a sequence keeps "Run test".
 - `record` presses each of a check's `press` buttons once and holds after each, so the film shows what they do.

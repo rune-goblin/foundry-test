@@ -23,8 +23,8 @@ export function findFoundryApp(env = process.env) {
   return found;
 }
 
-export function foundryArgs({ testData, port, world, adminPassword }) {
-  return [`--dataPath=${testData}`, `--port=${port}`, '--noupnp', `--world=${world}`, ...(adminPassword ? [`--adminPassword=${adminPassword}`] : [])];
+export function foundryArgs({ testData, port, world, adminPassword, hotReload }) {
+  return [`--dataPath=${testData}`, `--port=${port}`, '--noupnp', `--world=${world}`, ...(adminPassword ? [`--adminPassword=${adminPassword}`] : []), ...(hotReload ? ['--hotReload'] : [])];
 }
 
 /**
@@ -49,7 +49,7 @@ export function spawnFoundry({ root = process.cwd(), env = process.env, log = co
   const world = testWorld(env);
   log(`Starting Foundry from ${app} on port ${port}, world "${world}"`);
 
-  const child = spawn(process.execPath, ['main.js', ...foundryArgs({ testData, port, world, adminPassword })], {
+  const child = spawn(process.execPath, ['main.js', ...foundryArgs({ testData, port, world, adminPassword, hotReload: env.TEST_FOUNDRY_HOT_RELOAD === '1' })], {
     cwd: app,
     stdio: 'inherit',
   });

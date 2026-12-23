@@ -12,8 +12,8 @@ const unpause = (page) => page.evaluate(() => { if (window.game.paused) window.g
 
 function settle(page, title) {
   return page.waitForFunction(([panel, t]) => {
-    const picked = document.querySelector(`${panel} .gt-picked`);
-    return window.game?.ready && picked?.textContent === t && !document.querySelector(`${panel} .gt-busy`);
+    const card = document.querySelector(`${panel} .gt-card`);
+    return window.game?.ready && card?.dataset.check === t && !document.querySelector(`${panel} .gt-busy`);
   }, [PANEL, title], { timeout: 45_000 });
 }
 
@@ -57,11 +57,14 @@ export async function recordGuidedTest({ base, macro, out, logIn, hold = 6, log 
     const steps = await page.evaluate((flag) => window.game.modules.get(flag).api.outline(), GUIDED_TEST_ID);
     log(`🎬 ${made.test}: ${steps.length} checks`);
     await page.waitForTimeout(3000);
+    // The panel opens a new test on its first check.
+    await page.waitForFunction((selector) => !document.querySelector(`${selector} .gt-busy`), PANEL);
 
     const chapters = [{ at: 0, title: 'Scene and introduction' }];
     for (const [i, step] of steps.entries()) {
       const reload = await page.evaluate(([flag, index]) => window.game.modules.get(flag).api.willReload(index), [GUIDED_TEST_ID, i]);
-      const button = i === 0 ? panel.locator('.gt-go') : panel.getByRole('button', { name: 'Next' });
+      const button = i === 0 ? panel.locator('.gt-menu section .gt-show').first() : panel.locator('.gt-next');
+      if (i === 0) await panel.locator('.gt-picker').click();
       chapters.push({ at: at(), title: `${step.label} · ${step.title}` });
       if (reload) {
         await Promise.all([page.waitForEvent('load', { timeout: 60_000 }), button.click()]);

@@ -14,11 +14,13 @@ description: >-
 A guided test is a macro in the module's `test/scenes/` (`<name>-check-macro.js`) that builds a folder of scenes, one
 for each subject. Each scene carries its own checks in `flags["guided-test"].checks`. foundry-test links its Guided
 Test module into every test data path and turns it on, and that module opens the checks panel whenever a GM views such
-a scene. The panel lists every check of the test; its Start, arrows and list open the check's scene and set it up from
-data. It says what it did, where to look, what passes and what fails, and records Pass or Fail with a note for each check.
+a scene. A test without answers opens on its first check, unless that check reloads the page: then it opens on the list of
+checks with Start. The panel lists every check of the test; its Start, its arrows and a press on any check open the check's scene and set it up from
+data. It says what to do and what the person should see, and records Pass or Fail for each check, with a note on a failure.
 It can't be closed while its scene is on view: Escape folds it to its title bar, and a double-click on the bar opens it
-again. **All tests** in its list shows the tests of every active module, in the world or in a compendium, and opens the one
-you choose. Leaving the test's scenes, or Reset, puts back every setting the checks changed.
+again. The panel has three pages: the test library, a test and a check. The menu beside the title
+goes to the library, any check or the results; in the library it lists the tests. The library has the tests of every active module, in the world or in a compendium. The test's page
+lists every check with its answer and comment, comes back after the last check, and has **Copy results**, which copies the report as JSON. Leaving the test's scenes, or Reset in the window's ⋮ menu, puts back every setting the checks changed.
 
 ## Commands
 
@@ -50,25 +52,31 @@ return game.modules.get("guided-test").api.build({
     key: "door", title: "Light at a door", data: { width: 1400, height: 1200, ... },   // Scene.create data
     make: async scene => { ... },      // walls, lights and tokens; the scene is on the canvas by then
     baseline: [actions],               // run before every check of this scene, so the order of clicks never matters
-    steps: [{ title, did, look, pass, fail, you, setup: [actions], press: [{ label, actions, back }], run: [{ label, js }], hold }]
+    steps: [{ title, conditions, expect, pass, fail, you, setup: [actions], press: [{ label, actions, back }], run: [{ label, js }], hold }]
   }]
 });
 ```
 
-- `did`: what the panel just did, in the past tense.
-- `look`: one place on the map, or the line under a button.
-- `pass`: what is there when the feature works. `fail`: what is there when it doesn't. `build` refuses a check that
-  lacks `title`, `did`, `look`, `pass` or `fail`.
+- `conditions`: what is true before the person starts, stated as facts they can check: "The door is shut." Never write it
+  as an instruction or an action ("Shut the door"). Name what the result depends on, and leave out anything `expect`
+  already says. It opens from "Initial conditions", the first row of the footer, with a **Conditions are wrong** button, which fails the check
+  and says so in its note: that failure means the setup is broken, so fix the test before the feature.
+- `expect`: the expected result, as one full sentence that names the place and what is there: "The box in the middle
+  of the map is blue." It is the largest text on the card.
+- `pass` and `fail`: short guidance over the two buttons, "The box is blue." and "The box is any other colour." They
+  help the person decide and need not cover every case. `build` refuses a check that lacks `title`, `conditions`, `expect`,
+  `pass` or `fail`. (Tests from before 0.11.0 have `look`, the place to look, instead of `expect`, and `did`, what
+  the panel did, instead of `conditions`; both still work.)
 - `you` (optional): what the person does before looking. Leave it out when there is nothing to operate.
 - `press`: a button for each thing the person does in the check, `[{ label, actions }]`, labelled with what it does
   ("Close the settings window"). Never describe a click the panel can make: give a button. For something with two
   states, add `back: { label, actions }`: the button then offers the way back, so the person flips between the two
   and compares. The actions are the ones `setup` takes, with `{ do: "close" }` (close the windows the check opened,
   unsaved) and `{ do: "field", name, value }` (set a field of an opened window as an edit would).
-- "Run test" sets the check up again from the start. It shows only on a check with no `press` and no `run`: use it for a setup that runs several actions in sequence, and give any other check a button that names its action. Every button must do something visible each time it is pressed.
+- "Run test" sets the check up again from the start. It shows only when the setup swings a door (its `ds` goes from one state to another, counting the baseline) and the check has no `press` and no `run`. Every button must do something visible each time it is pressed. To set any check up again, the person presses its letter in the bar.
 - `run`: buttons for anything the person would otherwise type into the console or chat,
   `[{ label, js }]`. `js` is the body of an async function, run as a macro runs; its return value (or the error it
-  throws) shows under the button and goes in the report as the check's `outputs`. Never ask the person to type a
+  throws) shows under the row of buttons, with the button's name, and goes in the report as the check's `outputs`. Never ask the person to type a
   line or paste output: give them a button.
 - `report.calls`: `"<module>:<api path>"`, called with no arguments; results go in the copied report and
   `guide --report`, not in the panel.
@@ -97,17 +105,20 @@ when something is missing: foundry-test quotes a macro's notifications when it r
 
 - Take the checks from the change's own list (a follow-up document's "Checks to make", a PR's test plan). One
   scene per subject, holding only what its checks need.
-- One check, one thing to verify. Split a check whose `pass` needs two looks. "Moves smoothly", "looks right" and "as
+- Keep each field short enough to read at a glance: a title of six words or fewer, and one or two sentences in `conditions`, `you`, `expect`, `pass` and `fail`.
+- Keep a scene to eight checks or fewer: the panel's bar shares its width between them.
+- One check, one thing to verify. Split a check whose `expect` needs two looks. "Moves smoothly", "looks right" and "as
   before" can't be answered: name the place and what is there.
+- State a fact, never a question of taste. Whether something looks good, natural or smooth is for the person to judge, so no check asks it.
 - When a number decides, or the difference is too faint to see, give a button that reads it and state the limit in
   `pass` ("55 frames a second or more").
-- Read the code before writing `pass`. A check that expects what the code never does fails for ever.
+- Read the code before writing `expect`. A check that expects what the code never does fails for ever.
 - Name only what shows. Walls and light icons are invisible on the token layer the panel uses: outline or label them
   with a Drawing (`interface: true`).
 - Isolate the subject. Leave out every other light, token or effect whose look could be mistaken for the one under
   check; a spotlight's wedge beside a pillar reads as a directional light's shadow.
 - Make the subject reach what the check names: a lamp's radius must cover the pillar whose shadow it asks about.
-- Frame it clear of the panel and the hotbar. The panel is 460 px wide at the top left (x 120 to 580 at 1440 px);
+- Frame it clear of the panel and the hotbar. The panel is 520 px wide at the top left (x 120 to 640 at 1440 px);
   the hotbar covers the bottom 150 px. Pan so the subject sits right of centre.
 - Keep a comparison (feature on, then off) in one scene, at one view.
 - Set every world setting a check depends on in its `setup`; the panel puts the person's own values back afterwards.
@@ -116,7 +127,7 @@ when something is missing: foundry-test quotes a macro's notifications when it r
 ## Before handing it over
 
 Run `npx foundry-test record <macro>` and look at frames from each chapter
-(`ffmpeg -ss <t> -i run.mp4 -frames:v 1 f.png`). A check whose frame does not show what its `pass` says is a
+(`ffmpeg -ss <t> -i run.mp4 -frames:v 1 f.png`). A check whose frame does not show what its `expect` says is a
 check to fix before a person spends time on it. Then start `guide` for the person and give them the join URL.
 
 When they are done, read `guide --report`, and for each fail, reproduce the look, measure it
