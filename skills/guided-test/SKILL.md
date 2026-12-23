@@ -16,11 +16,11 @@ for each subject. Each scene carries its own checks in `flags["guided-test"].che
 Test module into every test data path and turns it on, and that module opens the checks panel whenever a GM views such
 a scene. A test without answers opens on its first check, unless that check reloads the page: then it opens on the list of
 checks with Start. The panel lists every check of the test; its Start, its arrows and a press on any check open the check's scene and set it up from
-data. It says what to do and what the person should see, and records Pass or Fail for each check, with a note on a failure.
+data. It says what to do and what the person should see, and records Pass or Fail for each check, with a note on either when the person writes one.
 It can't be closed while its scene is on view: Escape folds it to its title bar, and a double-click on the bar opens it
 again. The panel has three pages: the test library, a test and a check. The menu beside the title
 goes to the library, any check or the results; in the library it lists the tests. The library has the tests of every active module, in the world or in a compendium. The test's page
-lists every check with its answer and comment, comes back after the last check, and has **Copy results**, which copies the report as JSON. Leaving the test's scenes, or Reset in the window's ⋮ menu, puts back every setting the checks changed.
+lists every check with its answer and comment, comes back after the last check, and has **Copy results** and **Export results**, which copy the report as JSON or save it as a file, to paste into a Claude session or attach to it. Leaving the test's scenes, or Reset in the window's ⋮ menu, puts back every setting the checks changed.
 
 ## Commands
 
@@ -130,5 +130,6 @@ Run `npx foundry-test record <macro>` and look at frames from each chapter
 (`ffmpeg -ss <t> -i run.mp4 -frames:v 1 f.png`). A check whose frame does not show what its `expect` says is a
 check to fix before a person spends time on it. Then start `guide` for the person and give them the join URL.
 
-When they are done, read `guide --report`, and for each fail, reproduce the look, measure it
+When they are done, read `guide --report`, or the results they paste or attach. Read the notes on passes too: they hold what the person noticed
+beyond the check. For each fail, reproduce the look, measure it
 where you can (pixel brightness in a region, a feature's `diagnose()`), and report the cause with the evidence.

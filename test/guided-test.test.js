@@ -7,6 +7,7 @@ import { sourceFiles, stableId } from '../src/export.js';
 import { copyPanel } from '../src/panel.js';
 import { holdPanel, offer, panelHeld, running } from '../module/scripts/copies.js';
 import { FLAG, checksOf, entriesOf, noteOf, plays, shortName, shown, splitKey, stateRows, tally, testProblems, testScenes, testsAt } from '../module/scripts/steps.js';
+import { reportText } from '../module/scripts/report.js';
 import { VERSION } from '../module/scripts/version.js';
 
 const scene = (name, checks) => ({ name, flags: checks ? { [FLAG]: { checks } } : {} });
@@ -35,9 +36,11 @@ describe('the guided-test module', () => {
     expect(tally(entriesOf(step6))).toEqual({ total: 3, done: 2, failed: 1 });
   });
 
-  it('has a note only on a failure', () => {
-    const noted = scene('Door', { test: 'Step 6', key: 'door', order: 0, steps: [{}, {}, {}, {}], results: { 0: 'fail', 1: 'pass', 3: 'fail' }, notes: { 0: 'Lit', 1: 'Lit', 2: 'Lit' } });
+  it("shows an answer's own note, and none on a check without an answer", () => {
+    const noted = scene('Door', { test: 'Step 6', key: 'door', order: 0, steps: [{}, {}, {}, {}], results: { 0: 'fail', 1: 'pass', 3: 'fail' }, notes: { 0: 'Lit', 1: 'Lit', 2: 'Lit' }, passNotes: { 0: 'Dim', 2: 'Dim' } });
     expect(entriesOf([noted]).map(noteOf)).toEqual(['Lit', null, null, null]);
+    checksOf(noted).results = { 0: 'pass', 1: 'fail' };
+    expect(entriesOf([noted]).map(noteOf)).toEqual(['Dim', 'Lit', null, null]);
   });
 
   it('refuses a check that does not say what the person should see, what passes and what fails', () => {
@@ -102,6 +105,17 @@ describe('testsAt', () => {
     const mist = testsAt([of('w1', 'Penumbra – Mist')], packs).find((t) => t.test === 'Penumbra – Mist');
     expect(mist).toMatchObject({ module: 'Penumbra', inWorld: true, scenes: [{ id: 'w1' }] });
   });
+});
+
+it("reports each check's wording, answer and note, with the counts", () => {
+  const step = { title: 'Shut', conditions: 'The door is shut.', expect: 'The floor is black.', pass: 'It is black.', fail: 'Light shows.' };
+  const noted = scene('Door', { test: 'Step 6', key: 'door', order: 0, steps: [step, step, step], results: { 0: 'pass', 1: 'fail' }, notes: { 1: 'Lit' }, passNotes: { 0: 'Dim' } });
+  vi.stubGlobal('game', { version: '14.371', system: { id: 'worldbuilding', version: '1' }, scenes: [noted] });
+  const { counts, checks } = JSON.parse(reportText('Step 6'));
+  vi.unstubAllGlobals();
+  expect(counts).toEqual({ passed: 1, failed: 1, unchecked: 1 });
+  expect(checks.map((c) => [c.result, c.note])).toEqual([['pass', 'Dim'], ['fail', 'Lit'], ['unchecked', undefined]]);
+  expect(checks[0]).toMatchObject({ expect: 'The floor is black.', passIf: 'It is black.', failIf: 'Light shows.' });
 });
 
 describe('several copies of the panel', () => {

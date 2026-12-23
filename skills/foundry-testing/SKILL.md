@@ -44,7 +44,7 @@ panel kit; each module's release script checks this.
 Install the package by git tag and point Playwright at it:
 
 ```json
-"devDependencies": { "foundry-test": "github:rune-goblin/foundry-test#0.1.0", "@playwright/test": "^1.61.0" }
+"devDependencies": { "foundry-test": "github:rune-goblin/foundry-test#0.12.0", "@playwright/test": "^1.61.0" }
 ```
 
 ```js

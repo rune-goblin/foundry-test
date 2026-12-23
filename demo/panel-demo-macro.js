@@ -81,7 +81,7 @@
       {
         key: "answers", title: "Answers and notes", data, make, baseline,
         steps: [
-          { title: "Answered Pass", conditions: "This check is answered Pass.", expect: "The Pass button is filled in.", pass: "The Pass button is green.", fail: "Both buttons look the same.", setup: [] },
+          { title: "Answered Pass", conditions: "This check is answered Pass and has a note.", expect: "The Pass button is filled in, and the note reads \"The green is a little pale.\"", pass: "The Pass button is green and the note has its text.", fail: "The Pass button has no fill, or the note is missing.", setup: [] },
           { title: "Answered Fail", conditions: "This check is answered Fail and has no note.", expect: "The Fail button is filled in, and Fail with note opens an empty note.", pass: "The Fail button is red and the note is empty.", fail: "The Fail button has no fill, or the note already has text.", setup: [] },
           { title: "Unanswered", conditions: "This check has no answer.", expect: "Both buttons are outlined.", pass: "Neither button is filled in.", fail: "One button is filled in.", setup: [] },
         ],
@@ -119,7 +119,7 @@
   const made = await api.build(demo);
   const answers = made.scenes.map(id => game.scenes.get(id)).find(s => s.flags[FLAG].checks.key === "answers");
   await answers?.update({ [`flags.${FLAG}.checks`]: {
-    results: { 0: "pass", 1: "fail" },
+    results: { 0: "pass", 1: "fail" }, passNotes: { 0: "The green is a little pale." },
   } });
   return made;
 })();

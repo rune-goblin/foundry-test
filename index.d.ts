@@ -88,9 +88,10 @@ export interface BuiltGuidedTest {
 export declare function buildScene(page: Page, macroPath: string, options?: { only?: string | null; silent?: boolean }): Promise<BuiltGuidedTest>;
 export interface GuidedTestReport {
   test: string;
+  counts: { passed: number; failed: number; unchecked: number };
   state: { foundry: string; system: string; modules: Record<string, string>; settings: Record<string, unknown>; calls: Record<string, unknown> };
   checks: {
-    label: string; scene: string; title: string; result: 'pass' | 'fail' | 'unchecked';
+    label: string; scene: string; title: string; conditions: string; you?: string; expect: string; passIf: string; failIf: string; result: 'pass' | 'fail' | 'unchecked';
     note?: string; outputs?: Record<string, { label: string; output: string }>;
   }[];
 }

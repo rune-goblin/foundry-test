@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.0
+- **A pass can have a note.** **Pass with note** stands under Pass, as **Fail with note** does under Fail. Each answer keeps its own note: a check that changes from Fail to Pass leaves the failure's note behind, and shows it again if it fails again.
+- **Export results** on the results page and in the window's ⋮ menu saves the report as a JSON file, the same text **Copy results** copies. Paste either into a Claude session, or attach the file.
+- The report states each check's instruction, expected result, "Pass if" and "Fail if", and counts passes, failures and unanswered checks, so it reads without the macro. `guide --report` prints the same.
+
 ## 0.11.1
 - The panel follows a scene opened while it sets up a check. Before, it stayed on that check for good, over the other scene.
 - Building a test with several scenes no longer reports "the scene could not be set up". The panel waits until every scene is built, then opens on the first.
