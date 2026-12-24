@@ -16,7 +16,7 @@ export const SYSTEM_PRESETS = {
     manifest: 'https://raw.githubusercontent.com/foundryvtt/worldbuilding/master/system.json',
     world: 'foundry-test',
     title: 'Foundry Test',
-    modules: ['lib-wrapper', 'wall-profile', 'penumbra', 'slow-doors', 'penumbra-wall-murals'],
+    modules: ['lib-wrapper', 'wall-profile', 'penumbra', 'slow-doors', 'wall-murals'],
   },
   pf2e: {
     manifest: 'https://raw.githubusercontent.com/foundryvtt/pf2e/v14-dev/system.pf2e.json',

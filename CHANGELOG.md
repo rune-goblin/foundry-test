@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **`create-world` turns on Wall Murals by its new id, `wall-murals`.** The worldbuilding world listed `penumbra-wall-murals`, which Wall Murals no longer uses.
+
 ## 0.12.2
 - **`build` refuses a scene with more than 13 checks, a to m.** The panel's bar shares its width between a scene's checks, and with more its buttons are too narrow to press. Sort the checks into scenes, one for each subject; the `guided-test` skill says how. Scenes already built or shipped still open.
 
