@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.12.3
 - **`create-world` turns on Wall Murals by its new id, `wall-murals`.** The worldbuilding world listed `penumbra-wall-murals`, which Wall Murals no longer uses.
 
 ## 0.12.2
