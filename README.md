@@ -8,7 +8,7 @@ Add it to a module's devDependencies with Playwright:
 
 ```json
 "devDependencies": {
-  "foundry-test": "github:rune-goblin/foundry-test#0.12.3",
+  "foundry-test": "github:rune-goblin/foundry-test#0.13.0",
   "@playwright/test": "^1.61.0"
 }
 ```
@@ -36,7 +36,7 @@ Build the shared test world once per machine with `npx foundry-test create-world
 - `test`, `expect`: Playwright's, with the `gmPage`, `playerPage`, `joinAs`, `moduleId`, `manifest` and `ignoreErrors` fixtures. A spec fails on an uncaught page error and on a `console.error` from the module.
 - `globalSetup` (also `foundry-test/global-setup`): joins as GM, checks the world and system, enables the module, and logs the Foundry build.
 - `foundry-test setup [--reset-world]` and `foundry-test start`: build the test data path, and boot Foundry on it.
-- `foundry-test status` and `foundry-test stop`: say whether a test Foundry runs on this repo's data path (port, start time, users in the world), and stop it. `start`, `open`, `guide` and `record` record the Foundry they boot in the data path, and refuse to boot a second one there. A test Foundry quits once nobody has been in its world for `TEST_FOUNDRY_IDLE_MINUTES` (30; 0 keeps it up).
+- `foundry-test status` and `foundry-test stop`: say whether a test Foundry runs on this repo's data path (port, start time, the Claude session that started it, users in the world), and stop it. `stop` deletes the data path; `stop --keep` leaves it. `start`, `open`, `guide` and `record` record the Foundry they boot in the data path, and refuse to boot a second one there. A test Foundry quits once nobody has been in its world for `TEST_FOUNDRY_IDLE_MINUTES` (30; 0 keeps it up).
 - `foundry-test create-world [--system <id>] [--replace]`: build a shared world in a scratch Foundry and copy it into your Data folder, with a Gamemaster, a Player and an Assistant GM with no passwords and the preset's modules on. `worldbuilding` (the default) builds `foundry-test` with Simple Worldbuilding, libWrapper, Wall Profile, Penumbra, Slow Doors and Wall Murals; `pf2e` builds `pf2e-test` with PF2e and libWrapper.
 - `foundry-test open [--no-browser]`: boot the test Foundry on a free port and open its join page, for you and an agent to look at the same world. You join as Gamemaster, the agent as Assistant. No user has a password; Return to Setup takes the administrator password `password`.
 - `foundry-test guide <macro> [--only <scene>] [--port <n>] [--no-browser]`: a guided test. Runs a check macro that builds a folder of scenes, one for each subject, and makes the first one active; the Guided Test module's checks panel walks you through every check and records your answers. It uses the repo's running test Foundry and reloads the tab open on it, or boots one as `open` does. `--only` builds one scene again and keeps the answers on the others. `guide --report` prints the answers as JSON.

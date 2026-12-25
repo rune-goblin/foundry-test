@@ -44,7 +44,7 @@ panel kit; each module's release script checks this.
 Install the package by git tag and point Playwright at it:
 
 ```json
-"devDependencies": { "foundry-test": "github:rune-goblin/foundry-test#0.12.3", "@playwright/test": "^1.61.0" }
+"devDependencies": { "foundry-test": "github:rune-goblin/foundry-test#0.13.0", "@playwright/test": "^1.61.0" }
 ```
 
 ```js
@@ -103,7 +103,7 @@ first; link a module you develop into `Data/modules` (`ln -s <repo> <Data>/modul
 desktop Foundry can stay open, as long as it hasn't launched the world being built.
 
 Each module's runs work on their own clone of the world in `test/foundry-data/`, cloned once and
-kept. After a rebuild, refresh the clone with `npx foundry-test setup --reset-world`.
+kept until `npx foundry-test stop` deletes it (`--keep` leaves it). After a rebuild, refresh the clone with `npx foundry-test setup --reset-world`.
 
 Another world works too: set `TEST_WORLD` to one whose Gamemaster has no password and that is
 migrated to the running Foundry build (`--world` won't launch a world that needs migration).

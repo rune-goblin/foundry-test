@@ -55,7 +55,7 @@ export function spawnFoundry({ root = process.cwd(), env = process.env, log = co
   });
   const forward = (signal) => child.kill(signal);
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, forward);
-  recordInstance(root, { pid: child.pid, port, world, command });
+  recordInstance(root, { pid: child.pid, port, world, command }, env);
   const stopWatching = quitWhenIdle({ base: `http://127.0.0.1:${port}`, minutes: idle, quit: () => child.kill('SIGINT'), log });
 
   const exited = new Promise((resolve, reject) => {

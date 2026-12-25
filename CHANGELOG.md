@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0
+- **`status` names the Claude session that started the test Foundry.** So does the refusal to boot a second one, so you can tell whose it is before you stop it.
+- **`stop` deletes the test data path.** Its worlds and guided-test answers go with it, and the next start clones afresh. `stop --keep` leaves it. A Foundry that quits because nobody is in it keeps its data.
+
 ## 0.12.3
 - **`create-world` turns on Wall Murals by its new id, `wall-murals`.** The worldbuilding world listed `penumbra-wall-murals`, which Wall Murals no longer uses.
 

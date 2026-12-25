@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createWorld } from '../src/create-world.js';
 import { exportTests, guide, guideReport, record } from '../src/guide.js';
-import { assertNoInstance, describeInstance, readInstance, stopInstance, usersOnline } from '../src/instance.js';
+import { assertNoInstance, deleteTestData, describeInstance, readInstance, stopInstance, usersOnline } from '../src/instance.js';
 import { migrate } from '../src/migrate.js';
 import { openFoundry } from '../src/open.js';
 import { copyPanel, panelEntries } from '../src/panel.js';
@@ -12,8 +12,10 @@ const USAGE = `Usage: foundry-test <command>
 
   setup [--reset-world]   Build test/foundry-data: a Foundry data path cloned from yours
   start                   Run setup, then boot Foundry headless on it with TEST_WORLD
-  status                  Say whether a test Foundry runs on this repo's data path, and who is in it
-  stop                    Stop the test Foundry on this repo's data path
+  status                  Say whether a test Foundry runs on this repo's data path, which Claude session
+                          started it, and who is in it
+  stop [--keep]           Stop the test Foundry on this repo's data path and delete that path, worlds
+                          and guided-test answers included. --keep leaves it for the next start
   open [--no-browser]     Boot Foundry on a free port for you and an agent to share: you join as
                           Gamemaster, the agent as the Assistant GM
   guide <macro> [--only <scene>] [--port <n>] [--no-browser]
@@ -102,6 +104,8 @@ try {
   } else if (command === 'stop') {
     const stopped = await stopInstance();
     console.log(stopped ? `Stopped the test Foundry: ${describeInstance(stopped)}.` : 'No test Foundry runs on this data path.');
+    const deleted = args.includes('--keep') ? null : deleteTestData();
+    if (deleted) console.log(`Deleted ${deleted}.`);
   } else if (command === 'start') {
     process.exitCode = await startFoundry();
   } else {

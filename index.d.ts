@@ -60,6 +60,8 @@ export interface TestFoundryInstance {
   world: string;
   startedAt: string;
   command: string;
+  /** The Claude session that started it, or null for a person's own terminal. */
+  session?: { id: string; name: string | null } | null;
 }
 export declare function readInstance(root?: string): TestFoundryInstance | null;
 export declare function stopInstance(root?: string, options?: { timeout?: number }): Promise<TestFoundryInstance | null>;

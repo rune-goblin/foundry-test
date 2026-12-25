@@ -1,6 +1,7 @@
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { testDataPath } from './setup.js';
+import { removePath, testDataPath } from './setup.js';
 
 const recordPath = (root) => join(testDataPath(root), 'foundry-test-instance.json');
 
@@ -25,8 +26,25 @@ export function readInstance(root = process.cwd()) {
   return null;
 }
 
-export function recordInstance(root, record) {
-  writeFileSync(recordPath(root), `${JSON.stringify({ ...record, startedAt: new Date().toISOString() }, null, 2)}\n`);
+/** The Claude session this process runs in, `{ id, name }`, or null in a person's own terminal. */
+export function currentSession(env = process.env, home = homedir()) {
+  const id = env.CLAUDE_CODE_SESSION_ID;
+  if (!id) return null;
+  const dir = join(home, '.claude', 'sessions');
+  let name = null;
+  try {
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+      const session = JSON.parse(readFileSync(join(dir, file), 'utf8'));
+      if (session.sessionId === id) name = session.name ?? null;
+    }
+  } catch {
+    // Claude Code's own files, in no promised format: the id alone still names the session.
+  }
+  return { id, name };
+}
+
+export function recordInstance(root, record, env = process.env) {
+  writeFileSync(recordPath(root), `${JSON.stringify({ ...record, session: currentSession(env), startedAt: new Date().toISOString() }, null, 2)}\n`);
 }
 
 /** Drop the record, if it is still this process's: a later Foundry may have written its own. */
@@ -35,8 +53,9 @@ export function clearInstance(root, pid) {
   if (existsSync(path) && JSON.parse(readFileSync(path, 'utf8')).pid === pid) rmSync(path);
 }
 
-export function describeInstance({ pid, port, startedAt, command }) {
-  return `pid ${pid}, port ${port}, started ${startedAt} by "foundry-test ${command}"`;
+export function describeInstance({ pid, port, startedAt, command, session }) {
+  const by = session ? ` in Claude session ${session.name ? `"${session.name}" (${session.id.slice(0, 8)})` : session.id.slice(0, 8)}` : '';
+  return `pid ${pid}, port ${port}, started ${startedAt} by "foundry-test ${command}"${by}`;
 }
 
 /** Refuse to boot a second Foundry on a data path one already holds: Foundry locks it, and setup would rebuild its links. */
@@ -59,6 +78,15 @@ export async function stopInstance(root = process.cwd(), { timeout = 15_000 } = 
   if (alive(running.pid)) process.kill(running.pid, 'SIGKILL');
   clearInstance(root, running.pid);
   return running;
+}
+
+/** Delete this repo's test data path. Answers its path, or null when there was none. */
+export function deleteTestData(root = process.cwd()) {
+  assertNoInstance(root);
+  const path = testDataPath(root);
+  if (!existsSync(path)) return null;
+  removePath(path);
+  return path;
 }
 
 /** How many users are in the world at `base`, or null while Foundry gives no status (booting, or on its setup screen). */

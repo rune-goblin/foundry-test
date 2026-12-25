@@ -30,7 +30,7 @@ folder: `FOUNDRY_DATA`, else `.dev-paths.json`'s `foundryData`, else the usual i
 - foundry-test's own Guided Test module (`module/` in this package, id `guided-test`) is linked in
   beside it. Global setup, `guide` and `record` turn it on in the world. It shows the checks panel
   for a guided test's scene (the `guided-test` skill).
-- The world is cloned once and then kept, with whatever global setup and the specs left in it.
+- The world is cloned once and then kept until `foundry-test stop`, with whatever global setup and the specs left in it.
   `npx foundry-test setup --reset-world` re-clones it.
 
 ## Commands
@@ -71,7 +71,9 @@ for the versioned app name), `TEST_FOUNDRY_SKIP_SETUP=1`.
 - **Webserver timeout**: run `npx foundry-test start` by hand to see Foundry's own output.
 - **"A test Foundry already runs on …"**: an earlier `start`, `open` or `guide` still holds the
   data path, on the port the message names. `npx foundry-test stop` stops it; if another session
-  started it, ask the user first. Stop every Foundry you start before you finish.
+  started it, ask the user first; the message and `npx foundry-test status` name the session. Stop
+  every Foundry you start before you finish. `stop` deletes `test/foundry-data/`, with its worlds and
+  guided-test answers: run `guide --report` first if you need the answers, or `stop --keep`.
   `test/foundry-data/Logs/` holds its logs.
 
 ## create-world failures
