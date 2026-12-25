@@ -143,6 +143,11 @@ holds two subjects, and always before it passes thirteen.
 - Frame it clear of the panel and the hotbar. The panel is 520 px wide at the top left (x 120 to 640 at 1440 px);
   the hotbar covers the bottom 150 px. Pan so the subject sits right of centre.
 - Keep a comparison (feature on, then off) in one scene, at one view.
+- The initial conditions describe the start the test intends, and the screen matches them. Name each state the result depends on by
+  what shows it: "Light Type reads Spotlight, and an oval of light lies below the lamp." The scene's title and the document's flags
+  prove nothing: a spotlight with its feature off is drawn as a point light.
+- When a wrong start could still pass the check, open `you` with the look that proves the start, for the conditions are folded away:
+  "First look at Light Type: Spotlight is highlighted. If it is not, press Conditions are wrong."
 - Set every world setting a check depends on in its `baseline` or `setup`, features that are on by default included: they are part of
   its initial conditions, and another test or the person may have switched one off. The macro's own switches do not count, for they run
   once, when the test is built, and never for a test imported from a compendium. The panel puts the person's own values back afterwards.
@@ -153,7 +158,8 @@ holds two subjects, and always before it passes thirteen.
 
 Run `npx foundry-test record <macro>` and look at frames from each chapter
 (`ffmpeg -ss <t> -i run.mp4 -frames:v 1 f.png`). A check whose frame does not show what its `expect` says is a
-check to fix before a person spends time on it. Then start `guide` for the person and give them the join URL.
+check to fix before a person spends time on it. Compare each frame with the check's `conditions` too, one fact at a time: every
+fact shows, or the setup is wrong. Then start `guide` for the person and give them the join URL.
 
 When they are done, read `guide --report`, or the results they paste or attach. Read the notes on passes too: they hold what the person noticed
 beyond the check. For each fail, reproduce the look, measure it
