@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.13.1
+- **Joining waits for the join screen's users.** On a slow load Foundry goes quiet before it lists them, and specs failed with "has no Player or Trusted Player user" in a world that has one.
+
 ## 0.13.0
 - **`status` names the Claude session that started the test Foundry.** So does the refusal to boot a second one, so you can tell whose it is before you stop it.
 - **`stop` deletes the test data path.** Its worlds and guided-test answers go with it, and the next start clones afresh. `stop --keep` leaves it. A Foundry that quits because nobody is in it keeps its data.

@@ -2,7 +2,7 @@
   "id": "guided-test",
   "title": "Guided Test",
   "description": "The checks panel for guided tests: a scene that carries checks walks the GM through them, sets the scene up for each, and records the answers. Installed in test worlds by foundry-test.",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "authors": [{ "name": "Mark Pearce" }],
   "compatibility": { "minimum": "14", "verified": "14" },
   "esmodules": ["scripts/guided-test.js"],

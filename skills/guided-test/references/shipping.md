@@ -80,7 +80,7 @@ the test when the world has none of its scenes and shows it. Penumbra's performa
 
 Older tests still run in the new panel. To move a module's tests to its fields:
 
-1. Install the new foundry-test: `npm install --save-dev github:rune-goblin/foundry-test#<version>`. Pin a release tag, such as `#0.13.0`.
+1. Install the new foundry-test: `npm install --save-dev github:rune-goblin/foundry-test#<version>`. Pin a release tag, such as `#0.13.1`.
 2. `npx foundry-test migrate test/scenes test/e2e`. It renames `did` to `conditions` and `look` to `expect` in the check
    macros, and lists each renamed field and each browser test that names a part of the older panel. Keep the list: a second
    run finds no field to rename.
