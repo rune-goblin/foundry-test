@@ -147,7 +147,7 @@ holds two subjects, and always before it passes thirteen.
   what shows it: "Light Type reads Spotlight, and an oval of light lies below the lamp." The scene's title and the document's flags
   prove nothing: a spotlight with its feature off is drawn as a point light.
 - When a wrong start could still pass the check, open `you` with the look that proves the start, for the conditions are folded away:
-  "First look at Light Type: Spotlight is highlighted. If it is not, press Conditions are wrong."
+  "First look at Light Type: Spotlight is highlighted. If it is not, open Initial conditions and press Conditions are wrong."
 - Set every world setting a check depends on in its `baseline` or `setup`, features that are on by default included: they are part of
   its initial conditions, and another test or the person may have switched one off. The macro's own switches do not count, for they run
   once, when the test is built, and never for a test imported from a compendium. The panel puts the person's own values back afterwards.
