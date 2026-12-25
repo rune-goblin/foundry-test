@@ -143,6 +143,8 @@ holds two subjects, and always before it passes thirteen.
 - Frame it clear of the panel and the hotbar. The panel is 520 px wide at the top left (x 120 to 640 at 1440 px);
   the hotbar covers the bottom 150 px. Pan so the subject sits right of centre.
 - Keep a comparison (feature on, then off) in one scene, at one view.
+- Open a window at its own size, as a person would meet it. Set `left` and `top` in `position` to clear the subject, and leave out `width` and
+  `height`: a window forced short hides the fields under check and shows the person something the module never does.
 - The initial conditions describe the start the test intends, and the screen matches them. Name each state the result depends on by
   what shows it: "Light Type reads Spotlight, and an oval of light lies below the lamp." The scene's title and the document's flags
   prove nothing: a spotlight with its feature off is drawn as a point light.
