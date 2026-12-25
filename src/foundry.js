@@ -53,6 +53,8 @@ export async function waitForActiveWorld(baseURL, { timeout = 180_000 } = {}) {
 export async function readJoinScreen(page) {
   await page.goto('/join');
   await page.waitForLoadState('networkidle');
+  // Foundry can go quiet before it builds game.users. A page that never gets there is reported below.
+  await page.waitForFunction(() => window.game?.view && (window.game.view !== 'join' || window.game.users?.size > 0), null, { timeout: 30_000 }).catch(() => {});
   const state = await page.evaluate(() => {
     const g = window.game;
     return {

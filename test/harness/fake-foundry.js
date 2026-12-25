@@ -13,7 +13,9 @@ const page = (script) => `<!doctype html><html><body><script>${script}</script><
 const world = `{ id: 'foundry-test' }`;
 
 const join = page(`
-  window.game = { view: 'join', world: ${world}, users: new Map(${JSON.stringify(users.map((u) => [u.id, u]))}) };
+  window.game = { view: 'join', world: ${world} };
+  // Foundry fills in the users after the page has gone quiet.
+  setTimeout(() => { window.game.users = new Map(${JSON.stringify(users.map((u) => [u.id, u]))}); }, 900);
   document.body.innerHTML = '<form id="join-game-form"><select name="userId">' + ${JSON.stringify(users.map((u) => `<option value="${u.id}">${u.name}</option>`).join(''))} +
     '</select><input name="password" type="password"><button name="join" type="button">Join</button></form>';
   document.querySelector('button').onclick = () => {
