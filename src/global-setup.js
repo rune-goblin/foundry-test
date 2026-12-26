@@ -2,6 +2,7 @@ import { chromium } from '@playwright/test';
 import { moduleId as readModuleId, testSystem, testWorld } from './env.js';
 import { ensureModulesActive, joinAsFirstGm, waitForActiveWorld } from './foundry.js';
 import { GUIDED_TEST_ID } from './guided.js';
+import { upgradeNotice } from './upgrade.js';
 
 /**
  * Join the launched world as GM and make sure the module, and guided-test beside it, are enabled
@@ -14,6 +15,10 @@ export default async function globalSetup(config) {
   const id = readModuleId();
   const expectedWorld = testWorld();
   const expectedSystem = testSystem();
+
+  // Playwright hides what `foundry-test start` prints.
+  const notice = await upgradeNotice();
+  if (notice) console.log(notice);
 
   const browser = await chromium.launch();
   try {

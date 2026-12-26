@@ -7,6 +7,7 @@ import { openFoundry } from '../src/open.js';
 import { copyPanel, panelEntries } from '../src/panel.js';
 import { setupTestData } from '../src/setup.js';
 import { startFoundry } from '../src/start.js';
+import { upgrade, upgradeNotice } from '../src/upgrade.js';
 
 const USAGE = `Usage: foundry-test <command>
 
@@ -32,6 +33,8 @@ const USAGE = `Usage: foundry-test <command>
                           wording and the browser tests that need a person
   record <macro> [--out <file>] [--hold <s>] [--port <n>]
                           Film a guided test from start to finish as an MP4 with a chapter per check
+  upgrade                 Pin this repo to the newest foundry-test release, install it, and print what
+                          changed. Foundry's start says when a newer one is out
   create-world [--system <id>] [--replace]
                           Build a shared test world in a scratch Foundry and copy it into your
                           Data folder: worldbuilding (default) builds foundry-test, pf2e builds
@@ -67,7 +70,13 @@ function option(name) {
   return args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 }
 
+const BOOTS = ['start', 'open', 'guide', 'record'];
+
 try {
+  if (BOOTS.includes(command) && !args.includes('--report')) {
+    const notice = await upgradeNotice();
+    if (notice) console.log(notice);
+  }
   if (command === 'setup') {
     assertNoInstance();
     setupTestData({ resetWorld: args.includes('--reset-world') });
@@ -106,6 +115,10 @@ try {
     console.log(stopped ? `Stopped the test Foundry: ${describeInstance(stopped)}.` : 'No test Foundry runs on this data path.');
     const deleted = args.includes('--keep') ? null : deleteTestData();
     if (deleted) console.log(`Deleted ${deleted}.`);
+  } else if (command === 'upgrade') {
+    const { from, to, changes } = await upgrade();
+    if (from === to) console.log(`foundry-test ${to} is the newest release.`);
+    else console.log(`\nfoundry-test ${from} → ${to}\n\n${changes}`);
   } else if (command === 'start') {
     process.exitCode = await startFoundry();
   } else {
