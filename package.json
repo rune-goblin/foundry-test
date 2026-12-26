@@ -1,6 +1,6 @@
 {
   "name": "foundry-test",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "description": "Playwright e2e harness for Foundry VTT v14 modules, and the Foundry skills plugin for Claude Code",
   "private": true,
   "type": "module",

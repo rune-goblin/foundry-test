@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.14.0
 - **A start says when a newer release is out.** `start`, `open`, `guide`, `record` and a Playwright run print the installed version and the newest one. They ask GitHub once a day, and stay quiet offline and in CI.
 - **`foundry-test upgrade` moves a repo to the newest release.** It changes the pin, installs it, and prints the changelog between the two versions. It refuses while the repo's test Foundry runs.
+- **The `guided-test` skill sets rules for initial conditions.** They describe the start the check needs, and the screen matches them before a person sees it. A check opens a window at its own size.
 
 ## 0.13.1
 - **Joining waits for the join screen's users.** On a slow load Foundry goes quiet before it lists them, and specs failed with "has no Player or Trusted Player user" in a world that has one.
