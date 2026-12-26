@@ -27,7 +27,8 @@
     "src",
     "module",
     "index.js",
-    "index.d.ts"
+    "index.d.ts",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "test": "vitest run && playwright test -c test/harness",
