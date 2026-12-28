@@ -62,8 +62,10 @@ for the versioned app name), `TEST_FOUNDRY_SKIP_SETUP=1`.
   migrate, re-run.
 - **`World "foundry-test" not found`**: build the shared world with `npx foundry-test create-world`;
   for `pf2e-test`, add `--system pf2e`.
-- **`Connected to world "x" but TEST_WORLD is "y"`**: a Foundry left on the port was reused. Stop
-  it (`lsof -ti:30005 | xargs kill`) and re-run.
+- **`http://127.0.0.1:<port> is already used`**: a Foundry that is not this repo's holds the port. Run with `TEST_FOUNDRY_PORT` set to a free
+  one. Ignore Playwright's advice to set `reuseExistingServer`: the run would join the other repo's world and change its modules.
+- **`Connected to world "x" but TEST_WORLD is "y"`**: this repo's Foundry was left running with another world. Stop
+  it (`npx foundry-test stop --keep`) and re-run.
 - **`World "x" not found`**: the message lists the worlds in the real Data folder.
 - **`license.json not found`**: the real `Config/` has no licence; activate Foundry once.
 - **The module stays inactive after enabling**: open the test world in the test Foundry

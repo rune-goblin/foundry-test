@@ -4,6 +4,7 @@
 - **Tests save their answers.** The Gamemaster's browser keeps each answer, note and command output, and gives them back when a test is built or imported again, or after `stop`. A check whose wording changed starts without an answer. **Clear answers** in the window's ⋮ menu empties a test.
 - **Hide complete** on the results page hides the checks that passed. The browser remembers the choice.
 - **Copy results copies the checks on show.** While some are hidden the button reads **Copy visible**, and **Copy all** beside the checkbox copies every check. The report of the visible checks counts the whole test and says how many it leaves out in `omittedChecks`. **Export results** saves every check.
+- **A Playwright run reuses only its own repo's Foundry.** Before, it joined whichever test Foundry held the port, another repo's too, and changed the modules there: `guide` in that repo could then fail with "Cannot set properties of undefined (setting 'only')". Now Playwright stops and says the port is in use: set `TEST_FOUNDRY_PORT` to another port, or stop the other Foundry.
 
 ## 0.15.0
 - **Reset Test puts a check back at its initial conditions.** The button stands on the "Initial conditions" row of every check. It keeps the answer and the note. Where a check's setup swings a door, it stops before the swing, and **Run test** plays it.

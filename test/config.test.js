@@ -1,6 +1,10 @@
-import { existsSync } from 'node:fs';
-import { afterEach, describe, expect, it } from 'vitest';
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineFoundryConfig } from '../src/config.js';
+import { recordInstance } from '../src/instance.js';
+import { testDataPath } from '../src/setup.js';
 
 describe('defineFoundryConfig', () => {
   afterEach(() => {
@@ -19,6 +23,26 @@ describe('defineFoundryConfig', () => {
     expect(config.webServer.command).toMatch(/foundry-test\.js" start$/);
     expect(config.webServer.env).toEqual({ TEST_WORLD: 'my-world', TEST_FOUNDRY_PORT: '31234' });
     expect(existsSync(config.globalSetup)).toBe(true);
+  });
+
+  it("reuses this repo's own Foundry, and no other on the port", () => {
+    const root = mkdtempSync(join(tmpdir(), 'config-'));
+    vi.spyOn(process, 'cwd').mockReturnValue(root);
+    vi.stubEnv('CI', '');
+    process.env.TEST_FOUNDRY_PORT = '31234';
+    const reuses = () => defineFoundryConfig().webServer.reuseExistingServer;
+    try {
+      expect(reuses()).toBe(false);
+      mkdirSync(testDataPath(root), { recursive: true });
+      recordInstance(root, { pid: process.pid, port: 31235 });
+      expect(reuses()).toBe(false);
+      recordInstance(root, { pid: process.pid, port: 31234 });
+      expect(reuses()).toBe(true);
+    } finally {
+      vi.restoreAllMocks();
+      vi.unstubAllEnvs();
+      rmSync(root, { recursive: true });
+    }
   });
 
   it('replaces top-level keys and merges use', () => {

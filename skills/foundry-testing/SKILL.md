@@ -124,5 +124,5 @@ cloned world and reloads; later runs find it on.
 
 Global setup checks that the server runs `TEST_WORLD` (and `TEST_SYSTEM` when set) and logs the
 Foundry build, world, system and module version it tested. Read that line. A Foundry left on the
-port is reused, so a result that surprises you points at the harness first:
-`lsof -ti:30005 | xargs kill`. Report e2e as passing only after running it.
+port is reused when it is this repo's, so a result that surprises you points at the harness first:
+`npx foundry-test stop --keep` stops this repo's Foundry and keeps its data. Never kill whatever holds the port: it can be another session's. Report e2e as passing only after running it.

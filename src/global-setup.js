@@ -29,7 +29,7 @@ export default async function globalSetup(config) {
     if (found.world !== expectedWorld) {
       throw new Error(
         `Connected to world "${found.world}" but TEST_WORLD is "${expectedWorld}". A stray Foundry is being reused: ` +
-          `stop it (lsof -ti:${new URL(baseURL).port} | xargs kill) and re-run, or set TEST_WORLD to match.`,
+          `stop it (npx foundry-test stop --keep) and re-run, or set TEST_WORLD to match.`,
       );
     }
     if (expectedSystem && found.system !== expectedSystem) {

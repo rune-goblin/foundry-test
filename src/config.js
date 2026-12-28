@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { foundryPort, testWorld } from './env.js';
+import { readInstance } from './instance.js';
 
 const GLOBAL_SETUP = fileURLToPath(new URL('./global-setup.js', import.meta.url));
 const BIN = fileURLToPath(new URL('../cli/foundry-test.js', import.meta.url));
@@ -27,7 +28,8 @@ export function defineFoundryConfig(overrides = {}) {
     webServer: {
       command: `"${process.execPath}" "${BIN}" start`,
       url: baseURL,
-      reuseExistingServer: !process.env.CI,
+      // Every repo's world has the same name, so another repo's Foundry on this port would pass for ours.
+      reuseExistingServer: !process.env.CI && readInstance()?.port === port,
       timeout: 180_000,
       stdout: 'ignore',
       stderr: 'pipe',
