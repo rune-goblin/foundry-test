@@ -74,6 +74,8 @@ return game.modules.get("guided-test").api.build({
   and compares. The actions are the ones `setup` takes, with `{ do: "close" }` (close the windows the check opened,
   unsaved) and `{ do: "field", name, value }` (set a field of an opened window as an edit would).
 - "Run test" sets the check up again from the start. It shows only when the setup swings a door (its `ds` goes from one state to another, counting the baseline) and the check has no `press` and no `run`. Every button must do something visible each time it is pressed. To set any check up again, the person presses its letter in the bar.
+- "Reset Test", on the "Initial conditions" row of every check, puts the check back at its initial conditions and keeps its answer and note. It closes the
+  windows the check opened and runs the baseline and the setup. Where "Run test" shows, it leaves out the swing, so each door stands as it did before it moved.
 - `run`: buttons for anything the person would otherwise type into the console or chat,
   `[{ label, js }]`. `js` is the body of an async function, run as a macro runs; its return value (or the error it
   throws) shows under the row of buttons, with the button's name, and goes in the report as the check's `outputs`. Never ask the person to type a
@@ -93,6 +95,7 @@ Actions (`{ do, ... }`):
 | `viewer` | `id`, `x`, `y` | moves a marked token and controls it |
 | `gm` | | releases tokens, on the token layer |
 | `pan` | `x`, `y`, `scale` | moves the view |
+| `run` | `js` | runs code on the check's scene, as a `run` button does; an error stops the setup and shows in a notification |
 
 Mark a document a step acts on with `flags: { "guided-test": { id: "door" } }`. A door moved twice in one check waits
 for its first swing, so both moves show.
@@ -148,6 +151,12 @@ holds two subjects, and always before it passes thirteen.
 - The initial conditions describe the start the test intends, and the screen matches them. Name each state the result depends on by
   what shows it: "Light Type reads Spotlight, and an oval of light lies below the lamp." The scene's title and the document's flags
   prove nothing: a spotlight with its feature off is drawn as a point light.
+- Give `baseline` or `setup` an action for everything the check's buttons, its commands and the person can change, so Reset Test
+  restores it: the walker's place, a door's state, a light's settings. When a button's code or the person creates or deletes
+  something, a `{ do: "run", js }` action in `baseline` clears it: a painted heightmap, new walls, an open editor. It runs before every check, so
+  have it test for what it clears and do nothing on a clean scene. Use the other actions wherever they reach. Add no button whose only job is to set the check up again.
+- `setup` on a check without buttons moves a door only when the swing is the thing to watch. When the door just stands open, leave its
+  state out of `baseline` and set it in each check's `setup`; otherwise Reset Test shuts it.
 - When a wrong start could still pass the check, open `you` with the look that proves the start, for the conditions are folded away:
   "First look at Light Type: Spotlight is highlighted. If it is not, open Initial conditions and press Conditions are wrong."
 - Set every world setting a check depends on in its `baseline` or `setup`, features that are on by default included: they are part of
