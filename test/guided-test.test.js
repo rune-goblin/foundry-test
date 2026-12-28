@@ -8,7 +8,8 @@ import { copyPanel, panelEntries } from '../src/panel.js';
 import { holdPanel, offer, panelHeld, running } from '../module/scripts/copies.js';
 import { FLAG, checksOf, entriesOf, noteOf, plays, shortName, shown, splitKey, startOf, stateRows, tally, testProblems, testScenes, testsAt } from '../module/scripts/steps.js';
 import { L } from '../module/scripts/strings.js';
-import { reportText } from '../module/scripts/report.js';
+import { clearAnswers, restoreAnswers, updateChecks } from '../module/scripts/answers.js';
+import { reportText, reports } from '../module/scripts/report.js';
 import { VERSION } from '../module/scripts/version.js';
 
 const scene = (name, checks) => ({ name, flags: checks ? { [FLAG]: { checks } } : {} });
@@ -148,6 +149,73 @@ it("reports each check's wording, answer and note, with the counts", () => {
   expect(counts).toEqual({ passed: 1, failed: 1, unchecked: 1 });
   expect(checks.map((c) => [c.result, c.note])).toEqual([['pass', 'Dim'], ['fail', 'Lit'], ['unchecked', undefined]]);
   expect(checks[0]).toMatchObject({ expect: 'The floor is black.', passIf: 'It is black.', failIf: 'Light shows.' });
+});
+
+it('reports the listed checks alone, says how many it leaves out, and counts them all', () => {
+  const steps = ['Shut', 'Open'].map((title) => ({ title, conditions: 'c', expect: 'e', pass: 'p', fail: 'f' }));
+  const one = scene('Door', { test: 'Step 6', key: 'door', order: 0, steps, results: { 0: 'pass', 1: 'fail' } });
+  vi.stubGlobal('game', { version: '14.371', system: { id: 'worldbuilding', version: '1' }, scenes: [one] });
+  const part = JSON.parse(reportText('Step 6', entriesOf([one]).slice(1)));
+  const whole = reports();
+  vi.unstubAllGlobals();
+  expect(part).toMatchObject({ counts: { passed: 1, failed: 1, unchecked: 0 }, omittedChecks: 1 });
+  expect(part.checks.map((c) => c.label)).toEqual(['1b']);
+  expect(whole[0].checks).toHaveLength(2);
+  expect(whole[0]).not.toHaveProperty('omittedChecks');
+});
+
+describe('saved answers', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const merge = (into, from) => {
+    for (const [key, value] of Object.entries(from)) {
+      if (value !== null && typeof value === 'object') merge(into[key] ??= {}, value);
+      else into[key] = value;
+    }
+  };
+  const step = (title) => ({ title, conditions: 'c', expect: 'e', pass: 'p', fail: 'f' });
+  const build = (...steps) => {
+    const made = { id: `${Math.random()}`, ...scene('Door', { test: 'Step 6', key: 'door', order: 0, steps }) };
+    made.update = async (changes) => merge(checksOf(made), changes[`flags.${FLAG}.checks`]);
+    game.scenes = [made];
+    return made;
+  };
+  const setup = () => {
+    const store = new Map();
+    vi.stubGlobal('localStorage', { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) });
+    vi.stubGlobal('game', { world: { id: 'w' }, scenes: [] });
+    vi.stubGlobal('Scene', { updateDocuments: async (updates) => updates.forEach(({ _id, flags }) => merge(game.scenes.find((s) => s.id === _id).flags, flags)) });
+  };
+
+  it('come back with their notes when the scene is built again, in another order too', async () => {
+    setup();
+    await updateChecks(build(step('Shut'), step('Open')), { results: { 0: 'pass', 1: 'fail' }, notes: { 1: 'Lit' } });
+    const again = build(step('Open'), step('Shut'));
+    await restoreAnswers('Step 6');
+    expect(checksOf(again)).toMatchObject({ results: { 0: 'fail', 1: 'pass' }, notes: { 0: 'Lit' } });
+  });
+
+  it('stay away from a check whose wording changed', async () => {
+    setup();
+    await updateChecks(build(step('Shut')), { results: { 0: 'pass' } });
+    const again = build({ ...step('Shut'), expect: 'The floor is black.' });
+    await restoreAnswers('Step 6');
+    expect(checksOf(again).results).toBeUndefined();
+  });
+
+  it('are gone for good once taken back or cleared', async () => {
+    setup();
+    const first = build(step('Shut'), step('Open'));
+    await updateChecks(first, { results: { 0: 'pass', 1: 'fail' } });
+    await updateChecks(first, { results: { 0: null } });
+    const second = build(step('Shut'), step('Open'));
+    await restoreAnswers('Step 6');
+    expect(checksOf(second).results).toEqual({ 1: 'fail' });
+    await clearAnswers('Step 6');
+    const third = build(step('Shut'), step('Open'));
+    await restoreAnswers('Step 6');
+    expect(checksOf(third).results).toBeUndefined();
+  });
 });
 
 describe('several copies of the panel', () => {
