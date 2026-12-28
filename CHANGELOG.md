@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.15.0
 - **Reset Test puts a check back at its initial conditions.** The button stands on the "Initial conditions" row of every check. It keeps the answer and the note. Where a check's setup swings a door, it stops before the swing, and **Run test** plays it.
 - **A `run` action runs code in a check's `baseline`, `setup` or button.** `{ do: "run", js }` clears what the other actions can't reach, such as walls or a Region the person made. A panel from before this release refuses it.
 
