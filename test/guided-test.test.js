@@ -6,7 +6,7 @@ import { GUIDED_TEST_DIR, GUIDED_TEST_ID, chapterFile } from '../src/guided.js';
 import { sourceFiles, stableId } from '../src/export.js';
 import { copyPanel, panelEntries } from '../src/panel.js';
 import { holdPanel, offer, panelHeld, running } from '../module/scripts/copies.js';
-import { FLAG, checksOf, entriesOf, noteOf, plays, shortName, shown, splitKey, stateRows, tally, testProblems, testScenes, testsAt } from '../module/scripts/steps.js';
+import { FLAG, checksOf, entriesOf, noteOf, plays, shortName, shown, splitKey, startOf, stateRows, tally, testProblems, testScenes, testsAt } from '../module/scripts/steps.js';
 import { L } from '../module/scripts/strings.js';
 import { reportText } from '../module/scripts/report.js';
 import { VERSION } from '../module/scripts/version.js';
@@ -67,6 +67,16 @@ describe('the guided-test module', () => {
       .toEqual(['"door" check 1 (Shut) lacks a label and actions on every press button']);
   });
 
+  it('refuses a run action without code, in the baseline, the setup or a button', () => {
+    const whole = { title: 'Shut', conditions: 'The door is shut.', expect: 'The floor is black.', pass: 'It is black.', fail: 'Light shows.' };
+    const good = { do: 'run', js: 'return 1;' }, bad = { do: 'run' };
+    const lacking = ['"door" check 1 (Shut) lacks js on every run action'];
+    expect(testProblems([{ key: 'door', baseline: [good], steps: [{ ...whole, setup: [good] }] }])).toEqual([]);
+    expect(testProblems([{ key: 'door', baseline: [bad], steps: [whole] }])).toEqual(lacking);
+    expect(testProblems([{ key: 'door', steps: [{ ...whole, setup: [bad] }] }])).toEqual(lacking);
+    expect(testProblems([{ key: 'door', steps: [{ ...whole, press: [{ label: 'Open', actions: [bad] }] }] }])).toEqual(lacking);
+  });
+
   it('offers Run test only when the setup swings a door and the check has no buttons of its own', () => {
     const ds = (state, id = 'door') => ({ do: 'update', type: 'Wall', id, changes: { ds: state } });
     const paint = { do: 'update', type: 'Drawing', id: 'box', changes: { fillColor: '#ff0000' } };
@@ -76,6 +86,21 @@ describe('the guided-test module', () => {
     expect(plays([ds(0)], { setup: [ds(1)], run: [{ label: 'Walk north' }] })).toBe(false);
     expect(plays([ds(0)], { setup: [ds(0), ds(1, 'gate')] })).toBe(false);
     expect(plays([paint], { setup: [paint] })).toBe(false);
+  });
+
+  it('resets a check to each door before its first swing, and keeps the rest of the setup', () => {
+    const ds = (state, id = 'door', more = {}) => ({ do: 'update', type: 'Wall', id, changes: { ds: state, ...more } });
+    const pan = { do: 'pan', x: 1, y: 2, scale: 1 };
+    expect(startOf([ds(0)], { setup: [ds(1), pan] })).toEqual([ds(0), pan]);
+    expect(startOf([], { setup: [ds(1), ds(0), ds(1)] })).toEqual([ds(1)]);
+    expect(startOf([ds(0)], { setup: [ds(1, 'door', { sight: 0 }), ds(1, 'gate')] }))
+      .toEqual([ds(0), { do: 'update', type: 'Wall', id: 'door', changes: { sight: 0 } }, ds(1, 'gate')]);
+    expect(startOf([pan], {})).toEqual([pan]);
+  });
+
+  it('resets a check that has buttons to its whole setup', () => {
+    const ds = state => ({ do: 'update', type: 'Wall', id: 'door', changes: { ds: state } });
+    expect(startOf([ds(0)], { setup: [ds(1)], press: [{ label: 'Shut the door' }] })).toEqual([ds(0), ds(1)]);
   });
 
   it('reads a setting key as its module, then the setting', () => {
