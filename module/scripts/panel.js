@@ -1,6 +1,6 @@
 import { redraw } from "./redraw.js";
 import { FLAG, NOTES, answerOf, checksOf, conditionsOf, entriesOf, isComplete, noteFor, noteOf, plays, shortName, shown, stateRows, tally, testOf, testScenes } from "./steps.js";
-import { keptSettings, needsReload, perform, putSettingsBack, runCode, setBack, setUp, switchForReload } from "./actions.js";
+import { hasSettings, keptSettings, needsReload, perform, putSettingsBack, runCode, setBack, setUp, switchForReload } from "./actions.js";
 import { clearAnswers, hidesComplete, restoreAnswers, setHidesComplete, updateChecks } from "./answers.js";
 import { viewScene } from "./build.js";
 import { tests, viewTest } from "./browse.js";
@@ -577,7 +577,7 @@ function panelClass() {
     async begin() {
       const { entries } = this;
       const first = entries.find(e => e.scene === canvas.scene);
-      if (this.busy || !first || entries.some(answerOf) || needsReload(first.scene, first.index)) return;
+      if (this.busy || !first || entries.some(answerOf) || !hasSettings(first.scene, first.index) || needsReload(first.scene, first.index)) return;
       await this.show(first);
     }
 

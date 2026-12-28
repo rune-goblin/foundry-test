@@ -85,18 +85,18 @@ export function changesBetween(changelog, from, to) {
     .trim();
 }
 
+// package.json and the lockfile stay as they are, so a new release needs no commit in the modules.
 const npmInstall = (root, spec) => {
-  const { status, error } = spawnSync('npm', ['install', '--save-dev', '--save-exact', spec], { cwd: root, stdio: 'inherit' });
+  const { status, error } = spawnSync('npm', ['install', '--no-save', '--no-audit', '--no-fund', spec], { cwd: root, stdio: 'inherit' });
   if (error || status !== 0) throw new Error(`npm could not install ${spec}${error ? `: ${error.message}` : ''}`);
 };
 
-/** Pin the repo to the newest release, install it, and return the versions and the changelog between them. */
+/** Install the newest release in the repo, and return the versions and the changelog between them. */
 export async function upgrade({ root = process.cwd(), fetch = fetchLatest, install = npmInstall, cache = cachePath(), now = Date.now() } = {}) {
   const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   const spec = manifest.devDependencies?.['foundry-test'] ?? manifest.dependencies?.['foundry-test'];
   if (!spec) throw new Error(`${join(root, 'package.json')} does not depend on foundry-test`);
-  const pinned = new RegExp(`^github:${REPO}#(.+)$`).exec(spec)?.[1];
-  if (!pinned || !parse(pinned)) throw new Error(`foundry-test is set to "${spec}", which is not a release. Set it to github:${REPO}#<version> to use upgrade`);
+  if (spec.split('#')[0] !== `github:${REPO}`) throw new Error(`foundry-test is set to "${spec}". Set it to github:${REPO} to use upgrade`);
 
   const latest = await fetch().catch((error) => {
     throw new Error(`Could not read foundry-test's releases from GitHub: ${(error.errors?.[0] ?? error).message}`);
@@ -104,17 +104,22 @@ export async function upgrade({ root = process.cwd(), fetch = fetchLatest, insta
   writeCache(cache, { checkedAt: now, latest });
 
   const dir = join(root, 'node_modules', 'foundry-test');
-  let from = pinned;
-  try {
-    from = packageVersion(dir);
-  } catch {
-    // Not installed yet: the pin says where this repo stands.
-  }
-  if (compareVersions(pinned, latest) >= 0 && from === pinned) return { from, to: pinned, changes: '' };
+  const from = packageVersion(dir);
+  if (compareVersions(from, latest) >= 0) return { from, to: from, changes: '' };
 
   assertNoInstance(root);
   install(root, `github:${REPO}#${latest}`);
   const to = packageVersion(dir);
   if (to !== latest) throw new Error(`npm finished, but foundry-test ${to} is installed instead of ${latest}`);
   return { from, to, changes: changesBetween(readFileSync(join(dir, 'CHANGELOG.md'), 'utf8'), from, to) };
+}
+
+/** upgrade() ahead of a test run: when it cannot, the tests run on the installed release, and the line says why. */
+export async function upgradeForTests(options) {
+  try {
+    const { from, to } = await upgrade(options);
+    return from === to ? `foundry-test ${to} is the newest release.` : `foundry-test ${from} → ${to}`;
+  } catch (error) {
+    return `⚠️  The tests run on the installed foundry-test. ${error.message}`;
+  }
 }

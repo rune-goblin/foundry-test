@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.0
+- **A new release needs no commit in the modules.** `foundry-test upgrade` installs the newest release and leaves `package.json` and the lockfile alone. It pinned a tag before. Take the tag off the dependency: `"foundry-test": "github:rune-goblin/foundry-test"`.
+- **`foundry-test upgrade --for-tests`** goes ahead of a test run. Give each module `"pretest:e2e": "foundry-test upgrade --for-tests"`. When GitHub cannot be read, or a test Foundry runs, the tests go on with the installed release and a line says why.
+- **A scene whose module is off no longer throws.** The panel started its first check at once and failed with "is not a registered game setting". Now it waits, and Start says which module to turn on.
+- A module's unit test that compares `checks/panel` with the installed panel should do so only when `scripts/version.js` is the same in both.
+
 ## 0.16.0
 - **Tests save their answers.** The Gamemaster's browser keeps each answer, note and command output, and gives them back when a test is built or imported again, or after `stop`. A check whose wording changed starts without an answer. **Clear answers** in the window's ⋮ menu empties a test.
 - **Hide complete** on the results page hides the checks that passed. The browser remembers the choice.

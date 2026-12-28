@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { keptSettings, perform, putSettingsBack } from '../module/scripts/actions.js';
+import { hasSettings, keptSettings, needsReload, perform, putSettingsBack } from '../module/scripts/actions.js';
 
 const KEPT = 'guided-test.w.kept';
 let values;
@@ -48,4 +48,12 @@ it('files a new change under the test that made it, beside values that wait', as
   const scene = { flags: { 'guided-test': { checks: { test: 'New' } } } };
   await perform(scene, [{ do: 'setting', key: 'on.light', value: 'changed' }]);
   expect(keptSettings()).toEqual({ test: 'New', settings: { 'off.door': 'slow', 'on.light': 'test value' } });
+});
+
+it('a check whose module is off has no settings to change, and says which module to turn on', () => {
+  const sceneOf = (key) => ({ flags: { 'guided-test': { checks: { test: 'T', baseline: [{ do: 'setting', key, value: 'x', reload: true }], steps: [{ setup: [] }] } } } });
+  expect(hasSettings(sceneOf('on.light'), 0)).toBe(true);
+  expect(needsReload(sceneOf('on.light'), 0)).toBe(true);
+  expect(hasSettings(sceneOf('off.door'), 0)).toBe(false);
+  expect(() => needsReload(sceneOf('off.door'), 0)).toThrow('Turn on the module "off"');
 });

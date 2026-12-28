@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { changesBetween, compareVersions, newestTag, upgrade, upgradeNotice } from '../src/upgrade.js';
+import { changesBetween, compareVersions, newestTag, upgrade, upgradeForTests, upgradeNotice } from '../src/upgrade.js';
 
 const temp = () => mkdtempSync(join(tmpdir(), 'ft-upgrade-'));
 const DAY = 24 * 60 * 60 * 1000;
@@ -87,7 +87,7 @@ describe('upgrade', () => {
   const run = (root, options) => upgrade({ root, cache: join(root, 'latest.json'), fetch: async () => '0.13.1', install: () => place(root, '0.13.1'), ...options });
 
   it('installs the newest release by its tag and returns the changes since', async () => {
-    const root = repo('github:rune-goblin/foundry-test#0.12.3', '0.12.3');
+    const root = repo('github:rune-goblin/foundry-test', '0.12.3');
     const install = vi.fn(() => place(root, '0.13.1'));
     const result = await run(root, { install });
     expect(install).toHaveBeenCalledWith(root, 'github:rune-goblin/foundry-test#0.13.1');
@@ -97,16 +97,16 @@ describe('upgrade', () => {
 
   it('leaves a current repo alone', async () => {
     const install = vi.fn();
-    expect(await run(repo('github:rune-goblin/foundry-test#0.13.1', '0.13.1'), { install })).toMatchObject({ from: '0.13.1', to: '0.13.1' });
+    expect(await run(repo('github:rune-goblin/foundry-test', '0.13.1'), { install })).toMatchObject({ from: '0.13.1', to: '0.13.1' });
     expect(install).not.toHaveBeenCalled();
   });
 
-  it('installs again when the installed copy is behind the pin', async () => {
+  it('takes a dependency with a tag too', async () => {
     expect(await run(repo('github:rune-goblin/foundry-test#0.13.1', '0.12.3'))).toMatchObject({ from: '0.12.3', to: '0.13.1' });
   });
 
-  it('refuses a dependency that is no release', async () => {
-    await expect(run(repo('file:../foundry-test'))).rejects.toThrow('not a release');
+  it('refuses a dependency from elsewhere', async () => {
+    await expect(run(repo('file:../foundry-test'))).rejects.toThrow('Set it to github:rune-goblin/foundry-test');
   });
 
   it('refuses while a test Foundry runs from the installed copy', async () => {
@@ -120,6 +120,16 @@ describe('upgrade', () => {
 
   it('says so when GitHub cannot be read', async () => {
     await expect(run(repo('github:rune-goblin/foundry-test#0.12.3', '0.12.3'), { fetch: async () => { throw new Error('offline'); } })).rejects.toThrow('releases from GitHub: offline');
+  });
+});
+
+describe('upgradeForTests', () => {
+  it('goes on with the installed release and says why', async () => {
+    const root = temp();
+    writeFileSync(join(root, 'package.json'), JSON.stringify({ devDependencies: { 'foundry-test': 'github:rune-goblin/foundry-test' } }));
+    const line = await upgradeForTests({ root, cache: join(root, 'latest.json'), fetch: async () => { throw new Error('offline'); } });
+    expect(line).toContain('run on the installed foundry-test');
+    expect(line).toContain('offline');
   });
 });
 

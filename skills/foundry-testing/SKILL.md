@@ -41,10 +41,11 @@ panel kit; each module's release script checks this.
 
 ## The harness
 
-Install the package by git tag and point Playwright at it:
+Install the package, with no tag, and point Playwright at it:
 
 ```json
-"devDependencies": { "foundry-test": "github:rune-goblin/foundry-test#0.16.0", "@playwright/test": "^1.61.0" }
+"scripts": { "pretest:e2e": "foundry-test upgrade --for-tests" },
+"devDependencies": { "foundry-test": "github:rune-goblin/foundry-test", "@playwright/test": "^1.61.0" }
 ```
 
 ```js

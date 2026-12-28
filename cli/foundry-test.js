@@ -7,7 +7,7 @@ import { openFoundry } from '../src/open.js';
 import { copyPanel, panelEntries } from '../src/panel.js';
 import { setupTestData } from '../src/setup.js';
 import { startFoundry } from '../src/start.js';
-import { upgrade, upgradeNotice } from '../src/upgrade.js';
+import { upgrade, upgradeForTests, upgradeNotice } from '../src/upgrade.js';
 
 const USAGE = `Usage: foundry-test <command>
 
@@ -33,8 +33,9 @@ const USAGE = `Usage: foundry-test <command>
                           wording and the browser tests that need a person
   record <macro> [--out <file>] [--hold <s>] [--port <n>]
                           Film a guided test from start to finish as an MP4 with a chapter per check
-  upgrade                 Pin this repo to the newest foundry-test release, install it, and print what
-                          changed. Foundry's start says when a newer one is out
+  upgrade [--for-tests]   Install the newest foundry-test release and print what changed. package.json and
+                          the lockfile stay as they are. --for-tests goes on with the installed release
+                          when GitHub cannot be read or a test Foundry runs: "pretest:e2e" runs it
   create-world [--system <id>] [--replace]
                           Build a shared test world in a scratch Foundry and copy it into your
                           Data folder: worldbuilding (default) builds foundry-test, pf2e builds
@@ -115,6 +116,8 @@ try {
     console.log(stopped ? `Stopped the test Foundry: ${describeInstance(stopped)}.` : 'No test Foundry runs on this data path.');
     const deleted = args.includes('--keep') ? null : deleteTestData();
     if (deleted) console.log(`Deleted ${deleted}.`);
+  } else if (command === 'upgrade' && args.includes('--for-tests')) {
+    console.log(await upgradeForTests());
   } else if (command === 'upgrade') {
     const { from, to, changes } = await upgrade();
     if (from === to) console.log(`foundry-test ${to} is the newest release.`);
