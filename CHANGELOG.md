@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.18.0
+- **Reset Test takes the check's answer back.** A check that was passed or failed counts as not done after a reset, and what its commands printed is gone. It kept both before. The note stays on the scene, and comes back when the check gets the same answer again.
+
 ## 0.17.0
 - **A new release needs no commit in the modules.** `foundry-test upgrade` installs the newest release and leaves `package.json` and the lockfile alone. It pinned a tag before. Take the tag off the dependency: `"foundry-test": "github:rune-goblin/foundry-test"`.
 - **`foundry-test upgrade --for-tests`** goes ahead of a test run. Give each module `"pretest:e2e": "foundry-test upgrade --for-tests"`. When GitHub cannot be read, or a test Foundry runs, the tests go on with the installed release and a line says why.

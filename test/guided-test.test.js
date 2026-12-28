@@ -8,7 +8,7 @@ import { copyPanel, panelEntries } from '../src/panel.js';
 import { holdPanel, offer, panelHeld, running } from '../module/scripts/copies.js';
 import { FLAG, checksOf, entriesOf, noteOf, plays, shortName, shown, splitKey, startOf, stateRows, tally, testProblems, testScenes, testsAt } from '../module/scripts/steps.js';
 import { L } from '../module/scripts/strings.js';
-import { clearAnswers, restoreAnswers, updateChecks } from '../module/scripts/answers.js';
+import { clearAnswer, clearAnswers, restoreAnswers, updateChecks } from '../module/scripts/answers.js';
 import { reportText, reports } from '../module/scripts/report.js';
 import { VERSION } from '../module/scripts/version.js';
 
@@ -215,6 +215,23 @@ describe('saved answers', () => {
     const third = build(step('Shut'), step('Open'));
     await restoreAnswers('Step 6');
     expect(checksOf(third).results).toBeUndefined();
+  });
+
+  it("are taken back by a reset of their check alone, which keeps the note for the same answer and stays reset when the scene is built again", async () => {
+    setup();
+    const first = build(step('Shut'), step('Open'));
+    await updateChecks(first, { results: { 0: 'pass', 1: 'pass' }, passNotes: { 0: 'Dim' }, outputs: { 0: { 0: { label: 'Read', output: '30 ft' } } } });
+    const [shut] = entriesOf([first]);
+    await clearAnswer(shut);
+    expect(tally(entriesOf([first]))).toEqual({ total: 2, done: 1, failed: 0 });
+    expect(checksOf(first).outputs[0]).toBe(null);
+    expect(noteOf(shut)).toBe(null);
+    await updateChecks(first, { results: { 0: 'pass' } });
+    expect(noteOf(shut)).toBe('Dim');
+    await clearAnswer(shut);
+    const second = build(step('Shut'), step('Open'));
+    await restoreAnswers('Step 6');
+    expect(checksOf(second).results).toEqual({ 1: 'pass' });
   });
 });
 

@@ -79,7 +79,7 @@ return game.modules.get("guided-test").api.build({
   and compares. The actions are the ones `setup` takes, with `{ do: "close" }` (close the windows the check opened,
   unsaved) and `{ do: "field", name, value }` (set a field of an opened window as an edit would).
 - "Run test" sets the check up again from the start. It shows only when the setup swings a door (its `ds` goes from one state to another, counting the baseline) and the check has no `press` and no `run`. Every button must do something visible each time it is pressed. To set any check up again, the person presses its letter in the bar.
-- "Reset Test", on the "Initial conditions" row of every check, puts the check back at its initial conditions and keeps its answer and note. It closes the
+- "Reset Test", on the "Initial conditions" row of every check, puts the check back at its initial conditions and takes its answer back, so it counts as not done. The note stays, and comes back with the same answer. It closes the
   windows the check opened and runs the baseline and the setup. Where "Run test" shows, it leaves out the swing, so each door stands as it did before it moved.
 - `run`: buttons for anything the person would otherwise type into the console or chat,
   `[{ label, js }]`. `js` is the body of an async function, run as a macro runs; its return value (or the error it
