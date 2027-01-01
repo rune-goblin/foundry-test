@@ -8,7 +8,7 @@ import { copyPanel, panelEntries } from '../src/panel.js';
 import { holdPanel, offer, panelHeld, running } from '../module/scripts/copies.js';
 import { FLAG, checksOf, entriesOf, noteOf, plays, shortName, shown, splitKey, startOf, stateRows, tally, testProblems, testScenes, testsAt } from '../module/scripts/steps.js';
 import { L } from '../module/scripts/strings.js';
-import { clearAnswer, clearAnswers, restoreAnswers, updateChecks } from '../module/scripts/answers.js';
+import { clearAnswer, clearAnswers, isTestComplete, restoreAnswers, updateChecks } from '../module/scripts/answers.js';
 import { reportText, reports } from '../module/scripts/report.js';
 import { VERSION } from '../module/scripts/version.js';
 
@@ -201,6 +201,22 @@ describe('saved answers', () => {
     const again = build({ ...step('Shut'), expect: 'The floor is black.' });
     await restoreAnswers('Step 6');
     expect(checksOf(again).results).toBeUndefined();
+  });
+
+  it('complete a test once every check passed, before its rebuilt scenes are opened too', async () => {
+    setup();
+    const entry = (made) => ({ test: 'Step 6', scenes: [made] });
+    const first = build(step('Shut'), step('Open'));
+    await updateChecks(first, { results: { 0: 'pass' } });
+    expect(isTestComplete(entry(first))).toBe(false);
+    await updateChecks(first, { results: { 1: 'fail' } });
+    expect(isTestComplete(entry(first))).toBe(false);
+    await updateChecks(first, { results: { 1: 'pass' } });
+    expect(isTestComplete(entry(first))).toBe(true);
+    expect(isTestComplete(entry(build(step('Shut'), step('Open'))))).toBe(true);
+    expect(isTestComplete(entry(build(step('Shut'), step('Ajar'))))).toBe(false);
+    await clearAnswer(entriesOf([first])[0]);
+    expect(isTestComplete(entry(first))).toBe(false);
   });
 
   it('are gone for good once taken back or cleared', async () => {

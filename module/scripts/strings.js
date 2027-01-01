@@ -53,6 +53,8 @@ const STRINGS = {
   HideComplete: "Hide complete",
   HideHint: "Hide the checks that passed",
   AllHidden: "Every check passed.",
+  HideTestsHint: "Hide the tests whose checks all passed",
+  AllTestsHidden: "Every test is complete.",
   Clear: "Clear answers",
   ClearSure: "Clear every answer and note of this test?",
   Export: "Export results",

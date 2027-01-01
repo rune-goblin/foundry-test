@@ -19,7 +19,7 @@ checks with Start. The panel lists every check of the test; its Start, its arrow
 data. It says what to do and what the person should see, and records Pass or Fail for each check, with a note on either when the person writes one.
 It can't be closed while its scene is on view: Escape folds it to its title bar, and a double-click on the bar opens it
 again. The panel has three pages: the test library, a test and a check. The menu beside the title
-goes to the library, any check or the results; in the library it lists the tests. The library has the tests of every active module, in the world or in a compendium. The test's page
+goes to the library, any check or the results; in the library it lists the tests. The library has the tests of every active module, in the world or in a compendium. **Hide complete** there hides the tests whose checks all passed. The test's page
 lists every check with its answer and comment, comes back after the last check, and has **Copy results** and **Export results**, which copy the report as JSON or save it as a file, to paste into a Claude session or attach to it. **Hide complete** there hides the checks that passed; **Copy visible** then copies
 the checks on show, with `omittedChecks` for how many it leaves out, and **Copy all** copies every check. Export and `guide --report` always hold every check. Leaving the test's scenes, or Reset in the window's ⋮ menu, puts back every setting the checks changed.
 

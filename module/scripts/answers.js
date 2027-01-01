@@ -1,7 +1,8 @@
-import { FLAG, NOTES, answerOf, checksOf, conditionsOf, entriesOf, testOf, testScenes } from "./steps.js";
+import { FLAG, NOTES, answerOf, checksOf, conditionsOf, entriesOf, isComplete, testOf, testScenes } from "./steps.js";
 
 const SAVED = () => `${FLAG}.${game.world.id}.answers`;
 const HIDE = `${FLAG}.hideComplete`;
+const HIDE_TESTS = `${FLAG}.hideCompleteTests`;
 
 // A scene built again gets a new id, and a reworded check asks something new: its old answer no longer counts.
 const wordingOf = ({ key, step }) => JSON.stringify([key, step.title, conditionsOf(step), step.you, step.expect ?? step.look, step.pass, step.fail]);
@@ -48,6 +49,15 @@ export async function restoreAnswers(test) {
   saveAnswers(test);
 }
 
+/** Whether every check of an entry of `tests()` passed. A saved pass counts before the test is opened, when its scenes do not hold it yet. */
+export function isTestComplete({ test, scenes }) {
+  const own = savedAnswers()[test] ?? {};
+  return entriesOf(scenes).every(entry => {
+    const untouched = checksOf(entry.scene).results?.[entry.index] === undefined;
+    return isComplete(entry) || (untouched && own[wordingOf(entry)]?.results === "pass");
+  });
+}
+
 /** Take back one check's answer and what its commands printed. Its note stays on the scene, and comes back with that answer. */
 export const clearAnswer = ({ scene, index }) => updateChecks(scene, { results: { [index]: null }, outputs: { [index]: null } });
 
@@ -63,3 +73,7 @@ export async function clearAnswers(test) {
 export const hidesComplete = () => localStorage.getItem(HIDE) === "true";
 
 export const setHidesComplete = hide => localStorage.setItem(HIDE, String(hide));
+
+export const hidesCompleteTests = () => localStorage.getItem(HIDE_TESTS) === "true";
+
+export const setHidesCompleteTests = hide => localStorage.setItem(HIDE_TESTS, String(hide));

@@ -1,7 +1,7 @@
 import { redraw } from "./redraw.js";
 import { FLAG, NOTES, answerOf, checksOf, conditionsOf, entriesOf, isComplete, noteFor, noteOf, plays, shortName, shown, stateRows, tally, testOf, testScenes } from "./steps.js";
 import { hasSettings, keptSettings, needsReload, perform, putSettingsBack, runCode, setBack, setUp, switchForReload } from "./actions.js";
-import { clearAnswer, clearAnswers, hidesComplete, restoreAnswers, setHidesComplete, updateChecks } from "./answers.js";
+import { clearAnswer, clearAnswers, hidesComplete, hidesCompleteTests, isTestComplete, restoreAnswers, setHidesComplete, setHidesCompleteTests, updateChecks } from "./answers.js";
 import { viewScene } from "./build.js";
 import { tests, viewTest } from "./browse.js";
 import { offer, running, panelHeld } from "./copies.js";
@@ -166,12 +166,16 @@ function relabelComments(app) {
   if (all) all.textContent = L(commentsLabel(app));
 }
 
+function hideBox(hint, checked, onChange) {
+  const box = el("input", { type: "checkbox", checked });
+  box.addEventListener("change", () => onChange(box.checked));
+  return el("label", { className: "gt-hide", title: L(hint) }, [box, el("span", { textContent: L("HideComplete") })]);
+}
+
 /** The choice to hide complete checks and, while some are hidden, a button that copies every check. The button keeps its place unseen: a redraw then keeps the checkbox and its focus. */
 function filterRow(app) {
-  const box = el("input", { type: "checkbox", checked: app.hideComplete });
-  box.addEventListener("change", () => app.setHideComplete(box.checked));
   return el("div", { className: "gt-filter" }, [
-    el("label", { className: "gt-hide", title: L("HideHint") }, [box, el("span", { textContent: L("HideComplete") })]),
+    hideBox("HideHint", app.hideComplete, hide => app.setHideComplete(hide)),
     button("CopyAll", () => copyAll(app), { className: `gt-small gt-copy-all${app.hiddenEntries.length ? "" : " gt-unseen"}` }),
   ]);
 }
@@ -347,10 +351,17 @@ function testRow(app, entry) {
 function testList(app) {
   if (!app.tests) return [el("p", { className: "gt-none", textContent: L("Reading") })];
   if (!app.tests.length) return [el("p", { className: "gt-none", textContent: L("NoTests") })];
-  return [...Map.groupBy(app.tests, entry => entry.module)].map(([module, group]) => el("section", {}, [
+  const { visibleTests } = app;
+  const sections = [...Map.groupBy(visibleTests, entry => entry.module)].map(([module, group]) => el("section", {}, [
     el("h4", { textContent: module ?? L("ThisWorld") }),
     el("ul", {}, group.map(entry => testRow(app, entry))),
   ]));
+  return [
+    el("div", { className: "gt-filter" }, [hideBox("HideTestsHint", app.hideCompleteTests, hide => app.setHideCompleteTests(hide))]),
+    keyed(JSON.stringify(visibleTests.map(({ pack, test }) => [pack, test])), el("div", { className: "gt-tests" }, sections.length
+      ? sections
+      : [el("p", { className: "gt-none", textContent: L("AllTestsHidden") })])),
+  ];
 }
 
 const rowsOf = scene => stateRows(checkState(checksOf(scene).report))
@@ -473,6 +484,8 @@ function panelClass() {
 
     hideComplete = hidesComplete();
 
+    hideCompleteTests = hidesCompleteTests();
+
     // The check's buttons that now offer their way back, by place.
     pressed = new Set();
 
@@ -512,6 +525,16 @@ function panelClass() {
       setHidesComplete(hide);
       await this.render();
       relabelComments(this);
+    }
+
+    get visibleTests() {
+      return this.hideCompleteTests ? this.tests.filter(entry => !isTestComplete(entry)) : this.tests;
+    }
+
+    async setHideCompleteTests(hide) {
+      this.hideCompleteTests = hide;
+      setHidesCompleteTests(hide);
+      await this.render();
     }
 
     isAt({ key, index }) {

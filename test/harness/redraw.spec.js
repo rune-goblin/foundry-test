@@ -29,3 +29,14 @@ test('a redraw leaves an open details element open', async ({ page }) => {
   const from = '<div><details open=""><summary>More</summary></details></div>';
   expect(await redrawn(page, from, from.replace(' open=""', ''))).toEqual({ html: from, kept: 3, of: 3 });
 });
+
+test('a redraw ticks a kept checkbox as the new one is', async ({ page }) => {
+  await redrawn(page, '<label><input type="checkbox"></label>', '<label><input type="checkbox" checked=""></label>');
+  await page.locator('input').uncheck();
+  await page.evaluate(() => {
+    const next = document.querySelector('label').cloneNode(true);
+    next.firstElementChild.checked = true;
+    window.redraw(document.querySelector('label'), next);
+  });
+  await expect(page.locator('input')).toBeChecked();
+});

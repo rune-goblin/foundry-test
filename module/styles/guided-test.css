@@ -124,3 +124,7 @@
 .gt-test { width: 100%; height: auto; min-height: 2.2rem; display: flex; justify-content: space-between; gap: 1rem; padding: 0.3rem 0.6rem; font-size: 14px; text-align: left; }
 .gt-test.current { border-color: var(--gt-now); background: rgba(232, 176, 74, 0.12); }
 .gt-browser { gap: 0.4rem; }
+.gt-browser .gt-filter { margin-top: 0.4rem; }
+.gt-browser .gt-tests { display: flex; flex-direction: column; gap: 0.4rem; }
+.gt-menu .gt-filter { margin: 0; padding: 0.3rem 0.6rem; }
+.gt-menu .gt-none { padding: 0.3rem 0.6rem; }

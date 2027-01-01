@@ -19,6 +19,8 @@ export function redraw(old, next) {
   syncAttributes(old, next);
   if (next.tagName === "TEXTAREA") {
     if (old.value !== next.value && old !== old.ownerDocument.activeElement) old.value = next.value;
+  } else if (next.type === "checkbox") {
+    old.checked = next.checked;
   } else if (next.childElementCount) {
     const children = [...next.children];
     [...old.children].forEach((child, i) => redraw(child, children[i]));

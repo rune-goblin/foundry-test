@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.20.0
+- **Hide complete in the test library** hides the tests whose checks all passed, on the page and in its menu. The browser remembers the choice, apart from the one on the results page.
+
 ## 0.19.0
 - **A test world turns on the modules its module requires.** `ensureModulesActive` follows `relationships.requires` in each manifest, so `guide`, `open` and the Playwright setup start with a module's dependencies on. Foundry asked the Gamemaster to enable them at every start before.
 
