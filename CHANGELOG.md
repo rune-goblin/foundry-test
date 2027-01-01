@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.19.0
+- **A test world turns on the modules its module requires.** `ensureModulesActive` follows `relationships.requires` in each manifest, so `guide`, `open` and the Playwright setup start with a module's dependencies on. Foundry asked the Gamemaster to enable them at every start before.
+
 ## 0.18.0
 - **Reset Test takes the check's answer back.** A check that was passed or failed counts as not done after a reset, and what its commands printed is gone. It kept both before. The note stays on the scene, and comes back when the check gets the same answer again.
 

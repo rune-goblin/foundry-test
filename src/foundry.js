@@ -9,11 +9,23 @@ export async function waitForModuleActive(page, id) {
 }
 
 /**
- * Turn on the modules that are off in the world, as Manage Modules does, and reload. Answers the
- * ids it turned on. A GM's page: module activation is the world setting core.moduleConfiguration.
+ * Turn on the modules that are off in the world, and every module they require, as Manage Modules
+ * does, and reload. Answers the ids it turned on. A GM's page: module activation is the world setting core.moduleConfiguration.
  */
 export async function ensureModulesActive(page, ids) {
-  const off = await page.evaluate((list) => list.filter((id) => !window.game.modules.get(id)?.active), ids);
+  const wanted = await page.evaluate((list) => {
+    const seen = new Set();
+    const add = (id) => {
+      if (seen.has(id)) return;
+      seen.add(id);
+      for (const need of window.game.modules.get(id)?.relationships?.requires ?? []) {
+        if ((need.type ?? 'module') === 'module') add(need.id);
+      }
+    };
+    list.forEach(add);
+    return [...seen];
+  }, ids);
+  const off = await page.evaluate((list) => list.filter((id) => !window.game.modules.get(id)?.active), wanted);
   if (!off.length) return off;
   const missing = await page.evaluate((list) => list.filter((id) => !window.game.modules.get(id)), off);
   if (missing.length) throw new Error(`Not installed in the test data path: ${missing.join(', ')}. Run: npx foundry-test setup`);
