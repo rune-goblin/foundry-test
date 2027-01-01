@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.20.1
+- **Hide complete is now Hide passed**, in the test library and on the results page. It hides the same tests and checks as before: failed and unanswered ones stay on show.
+
 ## 0.20.0
 - **Hide complete in the test library** hides the tests whose checks all passed, on the page and in its menu. The browser remembers the choice, apart from the one on the results page.
 
